@@ -23,7 +23,7 @@ Use the existing visual's **Update** action under **Organization Settings → Cu
 | --- | --- |
 | Format | Row/column dimension title overrides; font family, size, regular/bold/italic/bold italic, color — every change applies directly |
 | Axes | Axis sides, transpose, Ascending/Descending order, Show data labels, Data Label formatting, decimals, compact rows |
-| Advanced | All total-column controls, all four summary toggles and titles, and an independent font style for totals and summaries |
+| Advanced | Total-column controls, summary toggles and titles, independent fonts, and Drill down (Off by default) |
 | Palette | Native Zoho gradient, preset or custom gradient; Automatic or an explicit color count; legend visibility |
 
 - Place the column labels at the top or bottom and the row labels at the left or right. Swap rows and columns to put either dimension on either axis.
@@ -80,7 +80,11 @@ generateCustomVisual(container, [
 });
 ```
 
-Titles and labels use DOM text nodes. Rendering stays inside the supplied container; multiple chart instances are supported. Standard Zoho interaction menus are attached to non-missing data cells when its action API is available. Aggregates and totals have no drill actions. The renderer needs no external scripts or network requests. It uses Zoho's theme background and the configured fonts and gradient for the chart. Print/PDF/image export behavior must be verified in the target Zoho account.
+Titles and labels use DOM text nodes. Rendering stays inside the supplied container; multiple chart instances are supported. **Custom → Advanced → Drill down** controls the visual's mouse and keyboard drill interactions and defaults to Off. Disabled cells have no button role, keyboard focus, or drill handlers. Saved false values (boolean, string, or numeric) stay disabled on partial/empty refreshes and recreated containers when supplied by Zoho. Previously rendered cells cannot trigger stale drill handlers after disabling. When explicitly enabled, non-missing data cells open the standard Zoho interaction menu if its action API is available. Aggregates and totals never have drill actions. The legacy custom setting `Drill` is supported when the new setting is absent.
+
+This custom switch controls the plugin's invocation of Zoho's interaction API; it does not write or reset Zoho's native General/Drill checkbox, dashboard permissions, or report metadata. If the native checkbox itself visibly changes after saving, that separate persistence issue needs the affected report and live Zoho verification. Disabling this custom switch prevents the heat map from invoking drill actions regardless of that checkbox's display.
+
+The renderer needs no external scripts or network requests. It uses Zoho's theme background and the configured fonts and gradient for the chart. Print/PDF/image export behavior must be verified in the target Zoho account.
 
 ## Build and verify
 
@@ -96,4 +100,4 @@ The browser check requires Playwright and Chromium (or set `CHROMIUM_PATH`). No 
 
 The build validates the manifest and the actual upload ZIP before completing. It checks setting labels and IDs (maximum 25 characters), group arrays, control types, default values, options, required files, and allowed ZIP contents. Grouped settings are supported: when an item violates the grouped schema, Zoho may also report “object found, array expected” from the alternative flat-array schema. See [Zoho's manifest syntax reference](https://github.com/zoho/analytics-mcp-server/blob/main/skills/custom-visual-zoho-analytics/references/manifest-syntax.md).
 
-Validation covers six Python upload-regression checks, 19 model/manifest tests, and browser checks for 24 layouts, year/month timestamps, RGBA palette arrays, continuous/stepped multicolor gradients, native title metadata on recreated containers, title retention during empty refreshes, direct font edits, label visibility, equal demo field widths, interactions, and mobile overflow. Saving and reopening an actual report, native Palette behavior, dashboard filtering, and exports still require a smoke test inside Zoho Analytics; these have not been verified in a live account.
+Validation covers six Python upload-regression checks, 20 model/manifest tests, and browser checks for 24 layouts, year/month timestamps, RGBA palette arrays, continuous/stepped multicolor gradients, native title metadata on recreated containers, title retention during empty refreshes, direct font edits, label visibility, equal demo field widths, and mobile overflow. Drill checks cover Off by default, mouse/Enter/Space activation only when enabled, false after empty/partial refreshes and serialized-settings reloads, stale handlers, legacy Off after On, re-enabling, and unavailable host APIs. Saving and reopening an actual report, native Palette behavior, dashboard filtering, and exports still require a smoke test inside Zoho Analytics; these have not been verified in a live account.

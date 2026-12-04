@@ -113,7 +113,7 @@ const fs = require('node:fs');
     const contract=await page.evaluate(()=>{
       const a=document.createElement('div'),b=document.createElement('div');document.body.append(a,b);
       let action;window.ZAViz_ActionsAPI={showInteractionMenu:(...args)=>{action=args;}};
-      const meta={columns:[{dropBoxName:'Rows',dataindex:2},{dropBoxName:'Columns',dataindex:0},{dropBoxName:'Value',dataindex:1}]};
+      const meta={columns:[{dropBoxName:'Rows',dataindex:2},{dropBoxName:'Columns',dataindex:0},{dropBoxName:'Value',dataindex:1}],customSettings:{enableDrillDown:true}};
       generateCustomVisual(a,[['Jan',5,2025]],meta);
       generateCustomVisual(b,[['Jan',null,2024]],meta);
       a.querySelector('td[role=button]').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
@@ -129,6 +129,39 @@ const fs = require('node:fs');
       return {firstAction,isolated,count,error,empty};
     });
     assert.deepEqual(contract,{firstAction:{1:'Jan',2:5,3:2025},isolated:true,count:1,error:true,empty:true});
+    const drilling=await page.evaluate(()=>{
+      const holder=document.createElement('div');document.body.appendChild(holder);
+      const data=[[2026,'Jan',2]], columns=[{dropBoxName:'Rows',dataindex:0},{dropBoxName:'Columns',dataindex:1},{dropBoxName:'Value',dataindex:2}];
+      let calls=0;window.ZAViz_ActionsAPI={showInteractionMenu:()=>{calls++;}};
+      const render=customSettings=>generateCustomVisual(holder,data,{columns,...(customSettings===undefined?{}:{customSettings})});
+      const activate=cell=>{cell.dispatchEvent(new MouseEvent('click',{bubbles:true}));cell.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));cell.dispatchEvent(new KeyboardEvent('keydown',{key:' ',bubbles:true}));};
+      render();const offByDefault=holder.querySelectorAll('td[role=button]').length===0;
+      render({enableDrillDown:true});
+      const oldCell=holder.querySelector('td[role=button]');activate(oldCell);
+      const onCalls=calls;
+      render({enableDrillDown:false});activate(oldCell);activate(holder.querySelector('td[data-cell]'));
+      const noButtons=holder.querySelectorAll('td[role=button],td[tabindex]').length===0;
+      render({compact:true});render({});render();
+      const stayedOff=holder.querySelectorAll('td[role=button]').length===0&&calls===onCalls;
+      render({enableDrillDown:true});
+      render({Drill:'false'}); // A newly supplied legacy Off must override a cached On.
+      const legacyOff=holder.querySelectorAll('td[role=button]').length===0;
+      let reloadOff=true;
+      for(const value of [false,'false',0,'0']){
+        const fresh=document.createElement('div');document.body.appendChild(fresh);
+        generateCustomVisual(fresh,data,{columns,customSettings:JSON.parse(JSON.stringify({enableDrillDown:value}))});
+        reloadOff=reloadOff&&fresh.querySelectorAll('td[role=button],td[tabindex]').length===0;
+        activate(fresh.querySelector('td[data-cell]'));fresh.remove();
+      }
+      const noOffCalls=calls===onCalls;
+      render({enableDrillDown:true});activate(holder.querySelector('td[role=button]'));
+      const reenabled=calls===onCalls+3;
+      window.ZAViz_ActionsAPI.showInteractionMenu=()=>{throw new Error('API unavailable');};
+      activate(holder.querySelector('td[role=button]'));
+      holder.remove();delete window.ZAViz_ActionsAPI;
+      return {offByDefault,onCalls,noButtons,stayedOff,legacyOff,reloadOff,noOffCalls,reenabled};
+    });
+    assert.deepEqual(drilling,{offByDefault:true,onCalls:3,noButtons:true,stayedOff:true,legacyOff:true,reloadOff:true,noOffCalls:true,reenabled:true});
     const persistence=await page.evaluate(()=>{
       const a=document.createElement('div'),b=document.createElement('div');document.body.append(a,b);
       const data=[[2026,'Jan',2]], columns=[{dropBoxName:'Rows',dataindex:0,columnname:'Year'},{dropBoxName:'Columns',dataindex:1,columnname:'Month'},{dropBoxName:'Value',dataindex:2}];
@@ -173,6 +206,6 @@ const fs = require('node:fs');
     assert.ok(await page.locator('#chart .shm-scroll').evaluate(e=>e.scrollWidth>e.clientWidth));
     await page.screenshot({path:path.resolve(__dirname,'../dist/seasonality-mobile.png'),fullPage:true});
     assert.deepEqual(errors,[]);
-    console.log('Passed: 24 layouts; epoch labels; native RGBA palette arrays; multicolor and stepped gradients; native title metadata reload; empty-settings refresh; direct font edits without mode switches; field widths; interactions and mobile overflow.');
+    console.log('Passed: 24 layouts; gradients; date/title metadata; fonts; drill Off persistence, mouse/keyboard guards, stale handlers, reloads and re-enabling; field widths and mobile overflow.');
   } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

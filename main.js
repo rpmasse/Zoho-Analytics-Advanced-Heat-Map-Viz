@@ -8,7 +8,7 @@ var SeasonalityHeatMap = (function () {
   const defaults = {
     columnAxis: 'Top', rowAxis: 'Left', transpose: false,
     columnOrder: 'Ascending', rowOrder: 'Descending', rowTitle: '', columnTitle: '',
-    totalPosition: 'Last', totalTitle: 'Total', requireComplete: false,
+    totalPosition: 'Last', totalTitle: 'Total', requireComplete: false, enableDrillDown: false,
     showAverage: true, averageTitle: 'Average', showMedian: true, medianTitle: 'Median',
     showSum: false, sumTitle: 'Sum', showPositiveNegative: true, positiveNegativeTitle: 'Up / Down',
     valueFormat: 'Zoho column format', showDataLabels: true, decimals: '2',
@@ -78,8 +78,14 @@ var SeasonalityHeatMap = (function () {
     return {min,max,count,colorAt,color:value=>colorAt(min===max ? .5 : (value-min)/(max-min)),legend:'linear-gradient(to right,'+legend+')'};
   }
   function bool(value) { return value === true || value === 'true' || value === 1 || value === '1'; }
-  function settings(input) {
+  function settingInput(input) {
     const supplied = Object.fromEntries(Object.entries(input || {}).filter(([,v]) => v !== null && v !== undefined));
+    // Zoho's sample visuals use the legacy custom setting name "Drill".
+    if (!Object.hasOwn(supplied, 'enableDrillDown') && Object.hasOwn(supplied, 'Drill')) supplied.enableDrillDown = supplied.Drill;
+    return supplied;
+  }
+  function settings(input) {
+    const supplied = settingInput(input);
     const out = Object.assign({}, defaults, supplied);
     if (out.columnOrder !== 'Descending') out.columnOrder = 'Ascending';
     if (out.rowOrder !== 'Ascending') out.rowOrder = 'Descending';
@@ -263,9 +269,9 @@ var SeasonalityHeatMap = (function () {
     let m, stops;
     const signature = JSON.stringify((meta.columns || []).map(c => [c.dropBoxName,c.dataindex]));
     const previous = renderSettings.get(container);
-    const supplied = meta.customSettings;
+    const supplied = settingInput(meta.customSettings);
     const saved = previous && previous.signature === signature ? previous.input : {};
-    const input = Object.assign({}, saved, Object.fromEntries(Object.entries(supplied || {}).filter(([,v]) => v !== null && v !== undefined)));
+    const input = Object.assign({}, saved, supplied);
     renderSettings.set(container, {signature,input});
     try { m = model(data, meta, input); stops = gradientStops(m.s); }
     catch (error) { const message = el('div', error.message, 'shm-message'); message.setAttribute('role','alert'); root.appendChild(message); return {error: error.message}; }
@@ -336,10 +342,17 @@ var SeasonalityHeatMap = (function () {
         td.dataset.cell='true';
         if (value!==null) td.style.backgroundColor=(c.total?totalScale:scale).color(value);
         td.title=td.getAttribute('aria-label')+(c.total?' (Sum of available cells'+(s.requireComplete?'; complete rows only':'')+')':'');
-        if (!c.total && value!==null && typeof ZAViz_ActionsAPI !== 'undefined' && typeof ZAViz_ActionsAPI.showInteractionMenu === 'function') {
+        if (s.enableDrillDown && !c.total && value!==null && typeof ZAViz_ActionsAPI !== 'undefined' && typeof ZAViz_ActionsAPI.showInteractionMenu === 'function') {
           const clicked={};clicked[m.ui.Rows+1]=s.transpose?m.colRaw.get(c.label):m.rowRaw.get(label);clicked[m.ui.Columns+1]=s.transpose?m.rowRaw.get(label):m.colRaw.get(c.label);clicked[m.ui.Value+1]=value;
           td.setAttribute('role','button');td.tabIndex=0;
-          const open=event=>{const rect=td.getBoundingClientRect();ZAViz_ActionsAPI.showInteractionMenu(clicked,{x:event.clientX||rect.left,y:event.clientY||rect.top});};
+          const open=event=>{
+            // Also guard detached cells whose handlers were created before a refresh disabled drilling.
+            const current = renderSettings.get(container);
+            if (!current || !settings(current.input).enableDrillDown || !root.contains(td) || root.parentElement !== container) return;
+            const rect=td.getBoundingClientRect();
+            try { ZAViz_ActionsAPI.showInteractionMenu(clicked,{x:event.clientX||rect.left,y:event.clientY||rect.top}); }
+            catch (_) { /* The host action API can be unavailable in embedded views. */ }
+          };
           td.addEventListener('click',open);td.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open(event);}});
         }
         return td;

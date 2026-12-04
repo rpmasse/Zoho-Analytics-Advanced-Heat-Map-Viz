@@ -38,6 +38,7 @@ groups = {
         setting('totalPosition', 'Total position', 'Last', ['Hidden', 'First', 'Last']),
         setting('totalTitle', 'Total title', 'Total'),
         setting('requireComplete', 'Only total complete rows', False),
+        setting('enableDrillDown', 'Drill down', False),
     ],
     'Palette': [
         setting('palette', 'Gradient', 'Zoho palette', ['Zoho palette','Viridis','Blues','Teal','Sunset','Spectral','Custom gradient']),

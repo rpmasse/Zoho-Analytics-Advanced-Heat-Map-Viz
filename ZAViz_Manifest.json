@@ -195,6 +195,12 @@
         "type": "checkBox"
       },
       {
+        "uniqueName": "enableDrillDown",
+        "label": "Drill down",
+        "defaultValue": false,
+        "type": "checkBox"
+      },
+      {
         "uniqueName": "showPositiveNegative",
         "label": "Comparison",
         "defaultValue": true,

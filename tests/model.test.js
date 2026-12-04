@@ -159,3 +159,15 @@ test('native title metadata supports camelCase, legacy and nested column names',
   assert.equal(heatmap.columnTitle({datatype:'ordinal',ordinal:{columnName:'Region'}},'Rows'),'Region');
   assert.equal(heatmap.columnTitle({columnname:'Period'},'Rows'),'Period');
 });
+
+test('drilling defaults off and honors saved boolean/string/numeric values and the legacy Drill key', () => {
+  assert.equal(heatmap.settings({}).enableDrillDown,false);
+  for(const off of [false,'false',0,'0']){
+    assert.equal(heatmap.settings({enableDrillDown:off}).enableDrillDown,false);
+    assert.equal(heatmap.settings({Drill:off}).enableDrillDown,false);
+  }
+  for(const on of [true,'true',1,'1']) assert.equal(heatmap.settings({enableDrillDown:on}).enableDrillDown,true);
+  assert.equal(heatmap.settings({enableDrillDown:false,Drill:true}).enableDrillDown,false);
+  const manifest=require('../ZAViz_Manifest.json');
+  assert.equal(manifest.settings.Advanced.find(s=>s.uniqueName==='enableDrillDown').defaultValue,false);
+});
