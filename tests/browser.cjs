@@ -62,6 +62,13 @@ const fs = require('node:fs');
     assert.ok((await page.locator('#chart td[data-cell]').first().getAttribute('title')).includes('%'));
     assert.notEqual(await page.locator('#chart .shm-summary td').first().textContent(),'');
     await page.locator('#showDataLabels').check();
+    for(const alignment of ['Left','Center','Right']){
+      await page.locator('#labelAlignment').selectOption(alignment);
+      const actual=await page.locator('#chart td').evaluateAll(items=>[...new Set(items.map(e=>getComputedStyle(e).textAlign))]);
+      assert.deepEqual(actual,[alignment.toLowerCase()]);
+      assert.equal(await page.locator('#chart .shm-counts').first().evaluate(e=>getComputedStyle(e).justifyContent),{Left:'flex-start',Center:'center',Right:'flex-end'}[alignment]);
+      assert.equal(await page.locator('#chart tbody th').first().evaluate(e=>getComputedStyle(e).textAlign),'left');
+    }
     await page.locator('#valueFormat').selectOption('Number');
     await page.locator('#decimals').fill('3');
     assert.match(await page.locator('#chart td[data-cell]').first().textContent(),/^-?\d+\.\d{3}$/);

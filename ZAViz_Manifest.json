@@ -152,6 +152,17 @@
         "type": "checkBox"
       },
       {
+        "uniqueName": "labelAlignment",
+        "label": "Data label alignment",
+        "defaultValue": "Right",
+        "type": "dropdown",
+        "options": [
+          "Left",
+          "Center",
+          "Right"
+        ]
+      },
+      {
         "uniqueName": "valueFormat",
         "label": "Data Label",
         "defaultValue": "Zoho column format",

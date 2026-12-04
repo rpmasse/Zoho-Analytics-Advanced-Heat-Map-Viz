@@ -11,7 +11,7 @@ var SeasonalityHeatMap = (function () {
     totalPosition: 'Last', totalTitle: 'Total', requireComplete: false, enableDrillDown: false,
     showAverage: true, averageTitle: 'Average', showMedian: true, medianTitle: 'Median',
     showSum: false, sumTitle: 'Sum', showPositiveNegative: true, positiveNegativeTitle: 'Up / Down',
-    valueFormat: 'Zoho column format', showDataLabels: true, decimals: '2',
+    valueFormat: 'Zoho column format', showDataLabels: true, labelAlignment: 'Right', decimals: '2',
     palette: 'Zoho palette', colorCount: 'Automatic', gradientColors: '#440154, #21918c, #fde725', showLegend: true, compact: false,
     fontFamily: 'Arial', fontSize: '12', fontStyle: 'Regular', fontColor: '#24333b',
     advancedFontFamily: 'Arial', advancedFontSize: '12', advancedFontStyle: 'Bold', advancedFontColor: '#24333b'
@@ -98,6 +98,7 @@ var SeasonalityHeatMap = (function () {
     const out = Object.assign({}, defaults, supplied);
     if (out.columnOrder !== 'Descending') out.columnOrder = 'Ascending';
     if (out.rowOrder !== 'Ascending') out.rowOrder = 'Descending';
+    if (!['Left','Center','Right'].includes(out.labelAlignment)) out.labelAlignment = 'Right';
     for (const key of Object.keys(defaults)) if (typeof defaults[key] === 'boolean') out[key] = bool(out[key]);
     out.decimals = Math.max(0, Math.min(6, Number.isFinite(Number(out.decimals)) ? Math.trunc(Number(out.decimals)) : 2));
     out.colorCount = out.colorCount === 'Automatic' ? 'Automatic' : Math.max(2, Math.min(32, Math.round(Number(out.colorCount)) || 2));
@@ -252,13 +253,13 @@ var SeasonalityHeatMap = (function () {
     .shm-root *{box-sizing:border-box}.shm-scroll{overflow:auto;flex:1;min-height:0;border:1px solid #dce3e7;border-radius:7px}
     .shm-root table{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}
     .shm-root th,.shm-root td{height:36px;padding:7px 9px;border-bottom:1px solid #e2e7eb;text-align:right;min-width:70px}
-    .shm-root th{font-weight:var(--shm-weight,500)}.shm-root td{color:var(--shm-cell-fg,#24333b)}.shm-root tr:last-child>*{border-bottom:0}
+    .shm-root th{font-weight:var(--shm-weight,500)}.shm-root td{color:var(--shm-cell-fg,#24333b);text-align:var(--shm-label-align,right);vertical-align:middle}.shm-root tr:last-child>*{border-bottom:0}
     .shm-root .shm-axis{background:var(--shm-bg);color:var(--shm-fg);text-align:center;font-weight:var(--shm-weight,600);letter-spacing:.02em}
     .shm-root .shm-label{min-width:112px;max-width:240px;white-space:normal;overflow-wrap:anywhere;text-align:left;background:var(--shm-bg);color:var(--shm-fg)}
     .shm-root .shm-left{position:sticky;left:0;z-index:2}.shm-root .shm-right{position:sticky;right:0;z-index:2}
     .shm-root .shm-summary>*{background:var(--shm-bg)}.shm-root .shm-summary .shm-label{font-weight:var(--shm-weight,600)}
     .shm-root .shm-summary-end>*{border-bottom:2px solid #bfcbd1}.shm-root .shm-total{border-left:2px solid #ccd6da;font-weight:var(--shm-weight,600)}
-    .shm-root .shm-counts{display:flex;justify-content:flex-end;gap:8px}
+    .shm-root .shm-counts{display:flex;justify-content:var(--shm-label-justify,flex-end);gap:8px}
     .shm-root.shm-font-advanced .shm-advanced,.shm-root.shm-font-advanced .shm-advanced>*{font-family:var(--shm-advanced-family);font-size:var(--shm-advanced-size);font-weight:var(--shm-advanced-weight);font-style:var(--shm-advanced-style);color:var(--shm-advanced-color)}
     .shm-root td[data-cell]:hover{outline:2px solid #415b68;outline-offset:-2px}.shm-root td[role=button]{cursor:pointer}
     .shm-root td[role=button]:focus-visible{outline:3px solid #1b75d0;outline-offset:-3px}
@@ -286,6 +287,8 @@ var SeasonalityHeatMap = (function () {
     try { m = model(data, meta, input); stops = gradientStops(m.s); }
     catch (error) { const message = el('div', error.message, 'shm-message'); message.setAttribute('role','alert'); root.appendChild(message); return {error: error.message}; }
     const {s,rows,cols,values,totals} = m;
+    root.style.setProperty('--shm-label-align',s.labelAlignment.toLowerCase());
+    root.style.setProperty('--shm-label-justify',{Left:'flex-start',Center:'center',Right:'flex-end'}[s.labelAlignment]);
     function font(prefix) {
       const advanced = prefix === 'advanced';
       const key = name => advanced ? prefix + name[0].toUpperCase() + name.slice(1) : name;

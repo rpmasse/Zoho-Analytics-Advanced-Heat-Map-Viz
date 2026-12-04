@@ -22,7 +22,7 @@ Use the existing visual's **Update** action under **Organization Settings → Cu
 | Menu under Settings → Custom | Controls |
 | --- | --- |
 | Format | Row/column dimension title overrides; font family, size, regular/bold/italic/bold italic, color — every change applies directly |
-| Axes | Axis sides, transpose, Ascending/Descending order, Show data labels, Data Label formatting, decimals, compact rows |
+| Axes | Axis sides, transpose, Ascending/Descending order, data label visibility/alignment, Data Label formatting, decimals, compact rows |
 | Advanced | Total-column controls, summary toggles and titles, independent fonts, and Drill down (Off by default) |
 | Palette | Native Zoho gradient, preset or custom gradient; Automatic or an explicit color count; legend visibility |
 
@@ -31,6 +31,7 @@ Use the existing visual's **Update** action under **Organization Settings → Cu
 - Enable one of each summary: average, median, sum, and positive/negative counts. Each has an editable title. Summaries stay above data rows, even with bottom column labels. Their fixed order is positive/negative, average, median, sum.
 - Ascending/Descending sorting recognizes exact English month names and numbers 1–12; other categories sort naturally. Date buckets sort by the original date value. Sorting never replaces dimension values with invented labels or sequence numbers.
 - **Show data labels** hides the numeric labels in data cells, including totals, while preserving colors, tooltips, accessible values, and the summary rows.
+- **Data label alignment → Left / Center / Right** aligns values inside data cells, totals, and summary rows (including comparison counts). Right is the default. Center places labels in the horizontal center of each cell; numeric cells are vertically centered. Axis labels keep their own alignment.
 - **Data Label → Zoho column format** (the default) uses Zoho's numeric formatter. Set decimal places in Zoho's Format controls in this mode. The plugin's decimals setting applies to Number, Percent points, and Percent fraction.
 - The font controls under **Advanced** apply directly to all total headers/cells and all summary labels/values. No font mode switch is required. In the demo, fields have consistent full widths. The plugin manifest does not control the layout of Zoho's own settings widgets.
 - Both font-family dropdowns contain exactly, in order: **Default, SansSerif, Serif, Arial, Courier New, Georgia, Tahoma, Times New Roman, Trebuchet, Verdana, Comic Sans MS, Lato, Puvi**. Default inherits the surrounding chart/application family (and Advanced Default inherits the chart family); SansSerif/Serif use browser generics; Trebuchet uses Trebuchet MS. Existing saved Trebuchet MS values migrate to Trebuchet. Lato and Puvi include Zoho's registered aliases (`LatoReg` and `Zoho_Puvi_Regular`). The visual uses fonts already available to the browser/Zoho page; it does not download or redistribute font files. Outside Zoho, a missing font uses its browser fallback.

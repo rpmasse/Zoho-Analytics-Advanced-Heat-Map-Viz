@@ -30,6 +30,7 @@ groups = {
         setting('columnOrder', 'Column order', 'Ascending', ['Ascending', 'Descending']),
         setting('rowOrder', 'Row order', 'Descending', ['Ascending', 'Descending']),
         setting('showDataLabels', 'Show data labels', True),
+        setting('labelAlignment', 'Data label alignment', 'Right', ['Left', 'Center', 'Right']),
         setting('valueFormat', 'Data Label', 'Zoho column format', ['Zoho column format', 'Percent points', 'Percent fraction', 'Number']),
         setting('decimals', 'Decimal places', '2'),
         setting('compact', 'Compact rows', False),
