@@ -15,7 +15,6 @@ def font_settings(prefix='', scope='Chart'):
     def key(name):
         return prefix + name[0].upper() + name[1:] if prefix else name
     return [
-        setting(key('fontMode'), scope+' font', 'Default', ['Default', 'Custom']),
         setting(key('fontFamily'), 'Font family', 'Arial', ['Arial', 'Verdana', 'Tahoma', 'Trebuchet MS', 'Georgia', 'Times New Roman', 'Courier New']),
         setting(key('fontSize'), 'Font size', '12', ['8','9','10','11','12','13','14','16','18','20','24','28','32','36']),
         setting(key('fontStyle'), 'Font style', 'Bold' if prefix else 'Regular', ['Regular','Bold','Italic','Bold Italic']),
@@ -23,10 +22,8 @@ def font_settings(prefix='', scope='Chart'):
     ]
 
 groups = {
-    'Format': font_settings(),
+    'Format': [setting('rowTitle', 'Row title', ''), setting('columnTitle', 'Column title', '')] + font_settings(),
     'Axes': [
-        setting('rowTitle', 'Row title', ''),
-        setting('columnTitle', 'Column title', ''),
         setting('columnAxis', 'Column labels', 'Top', ['Top', 'Bottom']),
         setting('rowAxis', 'Row labels', 'Left', ['Left', 'Right']),
         setting('transpose', 'Swap rows and columns', False),
@@ -44,9 +41,9 @@ groups = {
         setting('requireComplete', 'Only total complete rows', False),
     ],
     'Palette': [
-        setting('colorSource', 'Color source', 'Zoho palette', ['Zoho palette','Custom colors']),
-        dict(uniqueName='positiveColor', type='colorComponent', label='Positive color', defaultValue='#129b89'),
-        dict(uniqueName='negativeColor', type='colorComponent', label='Negative color', defaultValue='#e46177'),
+        setting('palette', 'Gradient', 'Zoho palette', ['Zoho palette','Viridis','Blues','Teal','Sunset','Spectral','Custom gradient']),
+        setting('colorCount', 'Color count', 'Automatic', ['Automatic'] + [str(n) for n in range(2,13)] + ['16','24','32']),
+        setting('gradientColors', 'Custom gradient colors', '#440154, #21918c, #fde725'),
         setting('showLegend', 'Show color scale', True),
     ],
 }

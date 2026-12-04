@@ -32,18 +32,18 @@ window.ZAViz_Utils={
     }
     return index===3?(Number(value)>0?'+':'')+Number(value).toFixed(2)+'%':String(value);
   },
-  getSuitableStyle(type){return type==='legendColor'?(document.getElementById('demoAccent')?.value||'#129b89'):type==='backgroundColor'?'#ffffff':'#24333b';}
+  getSuitableStyle(type){
+    const gradients={Viridis:['#440154','#3b528b','#21918c','#5ec962','#fde725'],Blues:['#f7fbff','#6baed6','#08306b'],Sunset:['#30123b','#c06c84','#fff0b3'],Spectral:['#9e0142','#f46d43','#ffffbf','#66c2a5','#5e4fa2']};
+    if(type==='legendColor')return gradients[document.getElementById('nativePalette')?.value||'Viridis'].map(hex=>{const c=SeasonalityHeatMap.parseColor(hex);return 'rgba('+c.join(',')+')';});
+    return type==='background'?'rgba(255,255,255,1)':'rgba(36,51,59,1)';
+  }
 };
 function draw(){
+  metadata.columns[0].columnName=document.getElementById('nativeRowTitle')?.value??'Year';
+  metadata.columns[1].columnName=document.getElementById('nativeColumnTitle')?.value??'Month';
   const result=generateCustomVisual(chart,sample,metadata);
   document.getElementById('status').textContent=result.error?'Review chart settings':'Settings applied';
-  for(const prefix of ['', 'advanced']){
-    const key=name=>prefix?prefix+name[0].toUpperCase()+name.slice(1):name;
-    for(const name of ['fontFamily','fontSize','fontStyle','fontColor']){
-      const input=controls.get(key(name));if(input)input.disabled=state[key('fontMode')]!=='Custom';
-    }
-  }
-  if(controls.has('positiveColor'))controls.get('positiveColor').disabled=state.colorSource==='Zoho palette';
+  if(controls.has('gradientColors'))controls.get('gradientColors').disabled=state.palette!=='Custom gradient';
   if(controls.has('decimals'))controls.get('decimals').disabled=state.valueFormat==='Zoho column format';
 }
 for(const [group,items] of Object.entries(manifest.settings)){
@@ -61,9 +61,9 @@ for(const [group,items] of Object.entries(manifest.settings)){
   }document.getElementById('settings').appendChild(details);
 }
 const preview=document.createElement('details');preview.dataset.group='Preview';
-preview.innerHTML='<summary>Zoho formatting preview</summary><label class="field">Dimension labels<select id="dimensionLength"><option>Short</option><option>Long</option></select></label><label class="field">Zoho palette accent<input id="demoAccent" type="color" value="#129b89"></label><p class="preview-help">These controls simulate the formats Zoho supplies. In Zoho, use the report’s Format and Palette controls. The public API supplies one palette accent; the negative color is set under Custom → Palette.</p>';
+preview.innerHTML='<summary>Zoho formatting preview</summary><label class="field">Dimension labels<select id="dimensionLength"><option>Short</option><option>Long</option></select></label><label class="field">Native row title<input id="nativeRowTitle" value="Year"></label><label class="field">Native column title<input id="nativeColumnTitle" value="Month"></label><label class="field">Native Zoho palette<select id="nativePalette"><option>Viridis</option><option>Blues</option><option>Sunset</option><option>Spectral</option></select></label><p class="preview-help">These controls simulate Zoho’s Format and Palette output, including the array of RGBA colors supplied to the visual.</p>';
 for(const input of preview.querySelectorAll('input,select'))input.addEventListener('input',draw);
 document.getElementById('settings').appendChild(preview);
-document.getElementById('reset').addEventListener('click',()=>{Object.assign(state,SeasonalityHeatMap.defaults);for(const [key,input]of controls)if(input.type==='checkbox')input.checked=state[key];else input.value=state[key];document.getElementById('dimensionLength').value='Short';document.getElementById('demoAccent').value='#129b89';draw();});
+document.getElementById('reset').addEventListener('click',()=>{Object.assign(state,SeasonalityHeatMap.defaults);for(const [key,input]of controls)if(input.type==='checkbox')input.checked=state[key];else input.value=state[key];document.getElementById('dimensionLength').value='Short';document.getElementById('nativePalette').value='Viridis';document.getElementById('nativeRowTitle').value='Year';document.getElementById('nativeColumnTitle').value='Month';draw();});
 draw();
 </script></html>

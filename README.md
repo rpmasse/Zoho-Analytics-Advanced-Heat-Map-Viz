@@ -15,16 +15,16 @@ See [Zoho's official custom visualization documentation](https://www.zoho.com/an
 
 ## Update an existing installation
 
-Use the existing visual's **Update** action under **Organization Settings → Custom Extensions → Visuals**, and upload the new `dist/seasonality-heatmap-zoho.zip`. Keep the existing visual rather than creating another copy. Existing title setting IDs are retained. The old “Calendar / ascending” option migrates to Ascending, and removed Source order migrates to Ascending for columns / Descending for rows. Existing custom endpoint colors are retained when no explicit color source is saved.
+Use the existing visual's **Update** action under **Organization Settings → Custom Extensions → Visuals**, and upload the new `dist/seasonality-heatmap-zoho.zip`. Keep the existing visual rather than creating another copy. Existing title and font setting IDs are retained. The old “Calendar / ascending” option migrates to Ascending, and removed Source order migrates to Ascending for columns / Descending for rows. The Default/Custom font switches and sign-based color endpoints have been removed. Existing font family, size, style and color values now apply directly. Color selection uses the new gradient settings.
 
 ## Controls
 
 | Menu under Settings → Custom | Controls |
 | --- | --- |
-| Format | Chart font: Default or Custom; family, size, regular/bold/italic/bold italic, color |
-| Axes | Row/column dimension title overrides, axis sides, transpose, Ascending/Descending order, Show data labels, Data Label formatting, decimals, compact rows |
+| Format | Row/column dimension title overrides; font family, size, regular/bold/italic/bold italic, color — every change applies directly |
+| Axes | Axis sides, transpose, Ascending/Descending order, Show data labels, Data Label formatting, decimals, compact rows |
 | Advanced | All total-column controls, all four summary toggles and titles, and an independent font style for totals and summaries |
-| Palette | Zoho palette or Custom colors, positive fallback color, negative color, legend visibility |
+| Palette | Native Zoho gradient, preset or custom gradient; Automatic or an explicit color count; legend visibility |
 
 - Place the column labels at the top or bottom and the row labels at the left or right. Swap rows and columns to put either dimension on either axis.
 - Hide the total column or show it first/last among data columns. Its title is editable.
@@ -32,17 +32,25 @@ Use the existing visual's **Update** action under **Organization Settings → Cu
 - Ascending/Descending sorting recognizes exact English month names and numbers 1–12; other categories sort naturally. Date buckets sort by the original date value. Sorting never replaces dimension values with invented labels or sequence numbers.
 - **Show data labels** hides the numeric labels in data cells, including totals, while preserving colors, tooltips, accessible values, and the summary rows.
 - **Data Label → Zoho column format** (the default) uses Zoho's numeric formatter. Set decimal places in Zoho's Format controls in this mode. The plugin's decimals setting applies to Number, Percent points, and Percent fraction.
-- **Advanced font → Custom** applies to all total headers/cells and all summary labels/values. **Default** uses the chart's font settings. In the demo, fields have consistent full widths and font inputs are disabled until Custom is selected. The plugin manifest does not control the width or disabled state of Zoho's own settings widgets.
+- The font controls under **Advanced** apply directly to all total headers/cells and all summary labels/values. No font mode switch is required. In the demo, fields have consistent full widths. The plugin manifest does not control the layout of Zoho's own settings widgets.
+
+## Gradient palettes
+
+- **Gradient → Zoho palette** reads the entire color array from Zoho's native Palette selection. Hex, RGB, and RGBA values are supported, including transparency and sparse arrays. A single color produces a monochrome gradient; an empty/invalid palette falls back to Viridis. The palette is read again on every render.
+- Other presets are **Viridis, Blues, Teal, Sunset, and Spectral**. These use the same colors regardless of changes to Zoho's native palette.
+- **Custom gradient** accepts 2–12 hex colors in order, for example `#440154, #21918c, #fde725`. These are gradient stops across the value range, without positive/negative roles.
+- **Color count → Automatic** smoothly interpolates all gradient stops. Selecting a number produces exactly that many color bands (2–12, 16, 24, or 32). The legend matches the cell colors.
+- Colors span the lowest to highest non-missing cell values, including all-positive or all-negative data. Equal values use the gradient midpoint. The total column uses its own range. A light tint keeps the selected label font readable.
 
 ## Native formatting and API boundaries
 
 Both dimension axes call `ZAViz_Utils.getFormattedValue()` with the original dimension value and the appropriate one-based **utility column index**. Zoho's short/long dimension formatting can therefore change displayed labels without changing the pivot keys, ordering, or raw drill-through values. If the formatter is unavailable or returns an unchanged timestamp, YEAR/MONTH/QUARTER date buckets have a UTC date fallback. For example, a YEAR value of `1767225600000` renders as `2026`. Other numeric identifiers are never guessed to be dates.
 
-The renderer reads the current `metaData.columns[].columnname` for automatic dimension titles. Explicit titles under **Custom → Axes** and **Custom → Advanced** take precedence. Blank Advanced titles are preserved. During refreshes that omit some custom settings, the renderer retains the settings already received for that container. An explicit empty settings object resets to defaults. A saved report must still pass its saved `customSettings` when reopened; the plugin does not modify Zoho's report metadata or store settings in browser storage.
+The renderer reads current dimension descriptors from `ZAViz_Utils.getColumnData()` when available, then falls back to `metaData.columns`. It supports current `columnName`, legacy `columnname`, and nested column-format names. Explicit titles under **Custom → Format** and **Custom → Advanced** take precedence. Blank Advanced titles are preserved. Partial, omitted, or empty custom settings during a refresh retain previously supplied values for that container. Passing the complete defaults resets settings. A saved report must still pass its saved `customSettings` and title metadata when reopened; the plugin does not modify Zoho's report metadata or store settings in browser storage.
 
-Zoho's documented API exposes `fontColor`, `backgroundColor`, and a single palette `legendColor`. In **Zoho palette** mode the latter drives the positive heat-map endpoint, the legend, and positive summary text; the negative endpoint remains the configured negative color. The renderer reads the palette accent on every render. If Zoho supplies no valid accent, the positive fallback is used. **Custom colors** uses the two selected endpoints regardless of the native accent. This is not a full import of every color in Zoho's native palette.
+Zoho's implementation reference specifies `getSuitableStyle('background')`, `getSuitableStyle('fontColor')`, and `getSuitableStyle('legendColor')`. The last returns an **array of RGBA colors**, rather than just one hex accent. The renderer now accepts this actual palette shape. See [Zoho's runtime API reference](https://github.com/zoho/analytics-mcp-server/blob/main/skills/custom-visual-zoho-analytics/references/api-rules.md) and [implementation corrections](https://github.com/zoho/analytics-mcp-server/blob/main/skills/custom-visual-zoho-analytics/references/version-learnings.md).
 
-The public manifest only defines controls under **Custom**; it does not document a way to place plugin controls inside Zoho's native Palette panel or read its native font popup settings. The supported fallback is **Custom → Palette** and **Custom → Format / Advanced**. Native font controls and native dimension-title overrides that are not supplied in the documented metadata cannot be guaranteed to affect this visual. See [Zoho's API and settings documentation](https://www.zoho.com/analytics/help/creating-reports/custom-visualizations.html).
+The manifest defines plugin controls under **Custom**. Native Palette changes drive the gradient when **Gradient → Zoho palette** is selected. Font changes use **Custom → Format / Advanced**. A native title edit must be supplied back to the renderer in the report metadata to survive a full reload; verifying native Format saving/reopening requires the affected report URL and a live Zoho session.
 
 ## Calculation rules
 
@@ -54,12 +62,12 @@ The public manifest only defines controls under **Custom**; it does not document
 - **Only total complete rows** requires a value for every displayed column. It does not require 12 months if fewer than 12 columns exist in the filtered data. Otherwise partial totals use available cells.
 - Summaries in the total column summarize the row totals. The sum summary always adds values, including when the total column uses compounding. Summaries never include other summary rows.
 - Duplicate row/column pairs produce a visible error. Aggregate the Value measure by the two dimensions in Zoho. The duplicate-cell option and its client-side merge behavior have been removed.
-- Cell colors use a symmetric range centered on zero; totals use their own range. Cell text, signs, and counts provide information beyond color.
+- Cell colors follow the full data range, with no sign-based endpoints; totals use their own range. Cell text, signs, and counts provide information beyond color.
 - Swapping axes happens before totals and summaries are computed. Totals consequently summarize the newly displayed rows.
 
 ## Input contract
 
-`generateCustomVisual(container, data, metaData)` follows Zoho's documented custom visualization API. `data` is an array of raw row arrays, not formatted strings. Mapping uses `metaData.columns[].dropBoxName` and zero-based `dataindex`; configurable values come from `metaData.customSettings`. Utility and interaction API column indices are one-based and follow the metadata/drop order, independently of a mapped data position. Without column metadata, standalone data uses `[row, column, numericValue]`.
+`generateCustomVisual(container, data, metaData)` follows Zoho's custom visualization API. `data` is an array of raw row arrays, not formatted strings. Mapping uses the role descriptors and zero-based `dataindex` (with `colIndex`/`columnIndex` fallbacks); configurable values come from `metaData.customSettings`. Utility and interaction API indices use the resolved data index plus one, following Zoho's implementation reference. Without column metadata, standalone data uses `[row, column, numericValue]`.
 
 Example:
 
@@ -72,7 +80,7 @@ generateCustomVisual(container, [
 });
 ```
 
-Titles and labels use DOM text nodes. Rendering stays inside the supplied container; multiple chart instances are supported. Standard Zoho interaction menus are attached to non-missing data cells when its action API is available. Aggregates and totals have no drill actions. The renderer needs no external scripts or network requests. It uses Zoho theme colors for labels/background and the configured diverging colors for cells. Print/PDF/image export behavior must be verified in the target Zoho account.
+Titles and labels use DOM text nodes. Rendering stays inside the supplied container; multiple chart instances are supported. Standard Zoho interaction menus are attached to non-missing data cells when its action API is available. Aggregates and totals have no drill actions. The renderer needs no external scripts or network requests. It uses Zoho's theme background and the configured fonts and gradient for the chart. Print/PDF/image export behavior must be verified in the target Zoho account.
 
 ## Build and verify
 
@@ -84,8 +92,8 @@ node --test tests/model.test.js
 node tests/browser.cjs
 ```
 
-The browser check requires Playwright and Chromium (or set `CHROMIUM_PATH`). No dependencies are needed for the plugin or demo. Open `dist/seasonality-demo.html` directly in a browser to try the settings offline. Its data is deterministic and synthetic; it is not BRK-B data. The demo uses epoch timestamps for both dimensions and includes a partial latest year. “Zoho formatting preview” simulates the native formatter's short/long labels and palette accent.
+The browser check requires Playwright and Chromium (or set `CHROMIUM_PATH`). No dependencies are needed for the plugin or demo. Open `dist/seasonality-demo.html` directly in a browser to try the settings offline. Its data is deterministic and synthetic; it is not BRK-B data. The demo uses epoch timestamps for both dimensions and includes a partial latest year. “Zoho formatting preview” simulates native title metadata, short/long labels, and RGBA palette arrays.
 
 The build validates the manifest and the actual upload ZIP before completing. It checks setting labels and IDs (maximum 25 characters), group arrays, control types, default values, options, required files, and allowed ZIP contents. Grouped settings are supported: when an item violates the grouped schema, Zoho may also report “object found, array expected” from the alternative flat-array schema. See [Zoho's manifest syntax reference](https://github.com/zoho/analytics-mcp-server/blob/main/skills/custom-visual-zoho-analytics/references/manifest-syntax.md).
 
-Validation covers six Python upload-regression checks, 14 model/manifest tests, and browser checks for 24 layouts, year/month timestamps, native formatter and palette simulations, title retention during refreshes and serialized-setting roundtrips, chart/Advanced font styles, label visibility, equal demo field widths, interactions, and mobile overflow. Saving and reopening a report, actual Palette behavior, dashboard filtering, and exports still require a smoke test inside Zoho Analytics; these have not been verified in a live account.
+Validation covers six Python upload-regression checks, 19 model/manifest tests, and browser checks for 24 layouts, year/month timestamps, RGBA palette arrays, continuous/stepped multicolor gradients, native title metadata on recreated containers, title retention during empty refreshes, direct font edits, label visibility, equal demo field widths, interactions, and mobile overflow. Saving and reopening an actual report, native Palette behavior, dashboard filtering, and exports still require a smoke test inside Zoho Analytics; these have not been verified in a live account.

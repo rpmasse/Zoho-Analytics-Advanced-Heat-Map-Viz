@@ -25,14 +25,16 @@
   "settings": {
     "Format": [
       {
-        "uniqueName": "fontMode",
-        "label": "Chart font",
-        "defaultValue": "Default",
-        "type": "dropdown",
-        "options": [
-          "Default",
-          "Custom"
-        ]
+        "uniqueName": "rowTitle",
+        "label": "Row title",
+        "defaultValue": "",
+        "type": "inputText"
+      },
+      {
+        "uniqueName": "columnTitle",
+        "label": "Column title",
+        "defaultValue": "",
+        "type": "inputText"
       },
       {
         "uniqueName": "fontFamily",
@@ -91,18 +93,6 @@
       }
     ],
     "Axes": [
-      {
-        "uniqueName": "rowTitle",
-        "label": "Row title",
-        "defaultValue": "",
-        "type": "inputText"
-      },
-      {
-        "uniqueName": "columnTitle",
-        "label": "Column title",
-        "defaultValue": "",
-        "type": "inputText"
-      },
       {
         "uniqueName": "columnAxis",
         "label": "Column labels",
@@ -263,16 +253,6 @@
         "type": "inputText"
       },
       {
-        "uniqueName": "advancedFontMode",
-        "label": "Advanced font",
-        "defaultValue": "Default",
-        "type": "dropdown",
-        "options": [
-          "Default",
-          "Custom"
-        ]
-      },
-      {
         "uniqueName": "advancedFontFamily",
         "label": "Font family",
         "defaultValue": "Arial",
@@ -330,26 +310,48 @@
     ],
     "Palette": [
       {
-        "uniqueName": "colorSource",
-        "label": "Color source",
+        "uniqueName": "palette",
+        "label": "Gradient",
         "defaultValue": "Zoho palette",
         "type": "dropdown",
         "options": [
           "Zoho palette",
-          "Custom colors"
+          "Viridis",
+          "Blues",
+          "Teal",
+          "Sunset",
+          "Spectral",
+          "Custom gradient"
         ]
       },
       {
-        "uniqueName": "positiveColor",
-        "type": "colorComponent",
-        "label": "Positive color",
-        "defaultValue": "#129b89"
+        "uniqueName": "colorCount",
+        "label": "Color count",
+        "defaultValue": "Automatic",
+        "type": "dropdown",
+        "options": [
+          "Automatic",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "16",
+          "24",
+          "32"
+        ]
       },
       {
-        "uniqueName": "negativeColor",
-        "type": "colorComponent",
-        "label": "Negative color",
-        "defaultValue": "#e46177"
+        "uniqueName": "gradientColors",
+        "label": "Custom gradient colors",
+        "defaultValue": "#440154, #21918c, #fde725",
+        "type": "inputText"
       },
       {
         "uniqueName": "showLegend",

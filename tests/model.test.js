@@ -95,10 +95,10 @@ test('both dimensions use native short/long formatting with one-based utility in
     assert.equal(heatmap.dimensionLabel('Actual dimension value',{},1),'Actual dimension value');
   } finally {delete global.ZAViz_Utils;}
 });
-test('blank titles remain blank and title IDs/colors migrate without resetting', () => {
-  const s=heatmap.settings({totalTitle:'',averageTitle:'Mean',positiveColor:'#112233',columnOrder:'Calendar / ascending'});
+test('blank titles remain blank and title IDs migrate without resetting', () => {
+  const s=heatmap.settings({totalTitle:'',averageTitle:'Mean',columnOrder:'Calendar / ascending'});
   assert.equal(s.totalTitle,'');assert.equal(s.averageTitle,'Mean');
-  assert.equal(s.colorSource,'Custom colors');assert.equal(s.columnOrder,'Ascending');
+  assert.equal(s.palette,'Zoho palette');assert.equal(s.columnOrder,'Ascending');
   assert.equal(heatmap.settings({averageTitle:undefined}).averageTitle,'Average');
 });
 test('manifest exposes only requested menus and sorting choices', () => {
@@ -106,8 +106,56 @@ test('manifest exposes only requested menus and sorting choices', () => {
   assert.deepEqual(Object.keys(manifest.settings),['Format','Axes','Advanced','Palette']);
   const all=Object.values(manifest.settings).flat();
   assert.equal(new Set(all.map(s=>s.uniqueName)).size,all.length);
-  assert.ok(!all.some(s=>s.uniqueName==='duplicateMethod'));
+  assert.ok(!all.some(s=>['duplicateMethod','fontMode','advancedFontMode','positiveColor','negativeColor','colorSource'].includes(s.uniqueName)));
   for(const key of ['rowOrder','columnOrder']) assert.deepEqual(all.find(s=>s.uniqueName===key).options,['Ascending','Descending']);
   assert.equal(manifest.settings.Axes.find(s=>s.uniqueName==='valueFormat').label,'Data Label');
-  for(const key of ['totalTitle','averageTitle','medianTitle','sumTitle','positiveNegativeTitle','advancedFontMode']) assert.ok(manifest.settings.Advanced.some(s=>s.uniqueName===key));
+  for(const key of ['totalTitle','averageTitle','medianTitle','sumTitle','positiveNegativeTitle','advancedFontFamily']) assert.ok(manifest.settings.Advanced.some(s=>s.uniqueName===key));
+  assert.ok(manifest.settings.Format.some(s=>s.uniqueName==='rowTitle'));
+  assert.ok(manifest.settings.Format.some(s=>s.uniqueName==='columnTitle'));
+});
+
+test('native RGBA palette arrays preserve all valid colors, including alpha and sparse entries', () => {
+  global.ZAViz_Utils={getSuitableStyle:key=>key==='legendColor'?['rgba(10,20,30,1)',null,'rgba(40,50,60,0.5)',undefined,'#789']:null};
+  try {
+    assert.deepEqual(heatmap.gradientStops(heatmap.settings({})),[[10,20,30,1],[40,50,60,.5],[119,136,153,1]]);
+    global.ZAViz_Utils.getSuitableStyle=()=>['invalid',null];
+    assert.equal(heatmap.gradientStops(heatmap.settings({})).length,5);
+    global.ZAViz_Utils.getSuitableStyle=()=>['rgba(1,2,3,1)'];
+    assert.equal(heatmap.gradientStops(heatmap.settings({})).length,2);
+    assert.equal(heatmap.parseColor('rgba(900,0,0,1)'),null);
+  } finally {delete global.ZAViz_Utils;}
+});
+test('gradient maps the full value range for positive-only, negative-only and constant data', () => {
+  const s=heatmap.settings({palette:'Viridis'}), stops=heatmap.gradientStops(s);
+  for(const values of [[1,5,9],[-9,-5,-1]]){
+    const scale=heatmap.gradientScale([values],s,stops);
+    assert.equal(scale.min,values[0]);assert.equal(scale.max,values[2]);
+    assert.equal(new Set(values.map(v=>scale.color(v))).size,3);
+    assert.equal(scale.color(values[0]),scale.colorAt(0));
+    assert.equal(scale.color(values[2]),scale.colorAt(1));
+  }
+  const flat=heatmap.gradientScale([[0,0,null]],s,stops);
+  assert.equal(flat.color(0),flat.colorAt(.5));
+  const empty=heatmap.gradientScale([[null]],s,stops);assert.equal(empty.min,0);assert.equal(empty.max,0);
+});
+test('explicit counts yield exactly N bands; automatic yields a continuous gradient', () => {
+  const values=Array.from({length:101},(_,i)=>i);
+  for(const count of [2,3,5,12,32]){
+    const s=heatmap.settings({palette:'Viridis',colorCount:String(count)});
+    const scale=heatmap.gradientScale([values],s,heatmap.gradientStops(s));
+    assert.equal(new Set(values.map(v=>scale.color(v))).size,count);
+  }
+  const s=heatmap.settings({palette:'Viridis'});
+  const scale=heatmap.gradientScale([values],s,heatmap.gradientStops(s));
+  assert.ok(new Set(values.map(v=>scale.color(v))).size>32);
+});
+test('custom gradients accept multiple stops and reject malformed color lists', () => {
+  const s=heatmap.settings({palette:'Custom gradient',gradientColors:'#123, #456789, #abcdef, #fff'});
+  assert.equal(heatmap.gradientStops(s).length,4);
+  for(const colors of ['#123','red, blue','#123, broken']) assert.throws(()=>heatmap.gradientStops({...s,gradientColors:colors}),/2–12 hex colors/);
+});
+test('native title metadata supports camelCase, legacy and nested column names', () => {
+  assert.equal(heatmap.columnTitle({columnName:'Fiscal year',columnname:'Year'},'Rows'),'Fiscal year');
+  assert.equal(heatmap.columnTitle({datatype:'ordinal',ordinal:{columnName:'Region'}},'Rows'),'Region');
+  assert.equal(heatmap.columnTitle({columnname:'Period'},'Rows'),'Period');
 });

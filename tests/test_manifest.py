@@ -31,6 +31,8 @@ class ManifestTests(unittest.TestCase):
             for item in group:
                 if item['uniqueName'] in old:
                     item['label'] = old[item['uniqueName']]
+        # Preserve coverage of the removed legacy control that appeared in the original rejection.
+        bad['settings']['Palette'].append(dict(uniqueName='positiveColor', label=old['positiveColor'], type='colorComponent', defaultValue='#129b89'))
         with self.assertRaises(ValueError) as caught:
             validate_manifest(bad)
         self.assertEqual(str(caught.exception).count('.label must be 1–25 characters'), 4)
