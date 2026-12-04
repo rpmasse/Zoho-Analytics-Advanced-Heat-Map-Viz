@@ -18,14 +18,13 @@ test('calendar order, row order, missing cells and independent totals', () => {
   assert.equal(m.summaries[1].n,0);
   assert.equal(m.totalStats.sum,2);
 });
-test('sum and compounded return differ, in both percentage input units', () => {
+test('totals always sum cells, ignoring removed calculation choices in older reports', () => {
   const rows=[[2025,'Jan',10],[2025,'Feb',-10]];
   assert.equal(model(rows).totals[0],0);
-  assert.ok(Math.abs(model(rows,{totalMethod:'Compound return'}).totals[0]+1)<1e-12);
-  assert.ok(Math.abs(model([[2025,'Jan',.1],[2025,'Feb',-.1]],{totalMethod:'Compound return',valueFormat:'Percent fraction'}).totals[0]+.01)<1e-12);
-  assert.equal(model([[2025,'Jan',-100],[2025,'Feb',10]],{totalMethod:'Compound return'}).totals[0],-100);
-  assert.throws(()=>model([[1,'Jan',-101]],{totalMethod:'Compound return'}),/below -100%/);
-  assert.throws(()=>model(rows,{totalMethod:'Compound return',valueFormat:'Number'}),/requires Percent/);
+  assert.equal(model(rows,{totalMethod:'Compound return'}).totals[0],0);
+  assert.equal(model([[2025,'Jan',.1],[2025,'Feb',.2]],{totalMethod:'Compound return',valueFormat:'Percent fraction'}).totals[0],.1+.2);
+  assert.equal(model([[2025,'Jan',-100],[2025,'Feb',10]],{totalMethod:'Compound return'}).totals[0],-90);
+  assert.equal(model(rows,{totalMethod:'Compound return',valueFormat:'Number'}).totals[0],0);
 });
 test('incomplete totals can be included or excluded without treating zero as missing', () => {
   const rows=[[2025,'Jan',0],[2025,'Feb',null],[2024,'Jan',2],[2024,'Feb',3]];
@@ -106,7 +105,8 @@ test('manifest exposes only requested menus and sorting choices', () => {
   assert.deepEqual(Object.keys(manifest.settings),['Format','Axes','Advanced','Palette']);
   const all=Object.values(manifest.settings).flat();
   assert.equal(new Set(all.map(s=>s.uniqueName)).size,all.length);
-  assert.ok(!all.some(s=>['duplicateMethod','fontMode','advancedFontMode','positiveColor','negativeColor','colorSource'].includes(s.uniqueName)));
+  assert.ok(!all.some(s=>['totalMethod','duplicateMethod','fontMode','advancedFontMode','positiveColor','negativeColor','colorSource'].includes(s.uniqueName)));
+  assert.equal(manifest.settings.Advanced.find(s=>s.uniqueName==='showPositiveNegative').label,'Comparison');
   for(const key of ['rowOrder','columnOrder']) assert.deepEqual(all.find(s=>s.uniqueName===key).options,['Ascending','Descending']);
   assert.equal(manifest.settings.Axes.find(s=>s.uniqueName==='valueFormat').label,'Data Label');
   for(const key of ['totalTitle','averageTitle','medianTitle','sumTitle','positiveNegativeTitle','advancedFontFamily']) assert.ok(manifest.settings.Advanced.some(s=>s.uniqueName===key));

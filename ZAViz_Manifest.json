@@ -189,16 +189,6 @@
         "type": "inputText"
       },
       {
-        "uniqueName": "totalMethod",
-        "label": "Total calculation",
-        "defaultValue": "Sum",
-        "type": "dropdown",
-        "options": [
-          "Sum",
-          "Compound return"
-        ]
-      },
-      {
         "uniqueName": "requireComplete",
         "label": "Only total complete rows",
         "defaultValue": false,
@@ -206,13 +196,13 @@
       },
       {
         "uniqueName": "showPositiveNegative",
-        "label": "Show Up / Down",
+        "label": "Comparison",
         "defaultValue": true,
         "type": "checkBox"
       },
       {
         "uniqueName": "positiveNegativeTitle",
-        "label": "Up / Down title",
+        "label": "Comparison title",
         "defaultValue": "Up / Down",
         "type": "inputText"
       },

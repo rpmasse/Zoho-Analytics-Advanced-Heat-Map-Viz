@@ -8,7 +8,7 @@ var SeasonalityHeatMap = (function () {
   const defaults = {
     columnAxis: 'Top', rowAxis: 'Left', transpose: false,
     columnOrder: 'Ascending', rowOrder: 'Descending', rowTitle: '', columnTitle: '',
-    totalPosition: 'Last', totalTitle: 'Total', totalMethod: 'Sum', requireComplete: false,
+    totalPosition: 'Last', totalTitle: 'Total', requireComplete: false,
     showAverage: true, averageTitle: 'Average', showMedian: true, medianTitle: 'Median',
     showSum: false, sumTitle: 'Sum', showPositiveNegative: true, positiveNegativeTitle: 'Up / Down',
     valueFormat: 'Zoho column format', showDataLabels: true, decimals: '2',
@@ -215,14 +215,6 @@ var SeasonalityHeatMap = (function () {
     const totals = values.map(row => {
       const present = row.filter(v => v !== null);
       if (!present.length || (s.requireComplete && present.length !== cols.length)) return null;
-      if (s.totalMethod === 'Compound return') {
-        if (!['Percent points','Percent fraction'].includes(s.valueFormat)) throw new Error('Compound return requires Percent points or Percent fraction formatting.');
-        const divisor = s.valueFormat === 'Percent fraction' ? 1 : 100;
-        if (present.some(v => v < -divisor)) throw new Error('Compounded returns cannot contain a loss below -100%.');
-        const total = (present.reduce((a,v) => a * (1 + v / divisor), 1) - 1) * divisor;
-        if (!Number.isFinite(total)) throw new Error('The compounded total exceeds the supported numeric range.');
-        return total;
-      }
       return sum(present);
     });
     const summaries = cols.map((c,i) => stats(values.map(row => row[i])));
@@ -343,7 +335,7 @@ var SeasonalityHeatMap = (function () {
         td.setAttribute('aria-label', rowLabel(label)+' · '+(c.total?c.label:colLabel(c.label))+': '+formatted);
         td.dataset.cell='true';
         if (value!==null) td.style.backgroundColor=(c.total?totalScale:scale).color(value);
-        td.title=td.getAttribute('aria-label')+(c.total?' ('+s.totalMethod+' of available cells'+(s.requireComplete?'; complete rows only':'')+')':'');
+        td.title=td.getAttribute('aria-label')+(c.total?' (Sum of available cells'+(s.requireComplete?'; complete rows only':'')+')':'');
         if (!c.total && value!==null && typeof ZAViz_ActionsAPI !== 'undefined' && typeof ZAViz_ActionsAPI.showInteractionMenu === 'function') {
           const clicked={};clicked[m.ui.Rows+1]=s.transpose?m.colRaw.get(c.label):m.rowRaw.get(label);clicked[m.ui.Columns+1]=s.transpose?m.rowRaw.get(label):m.colRaw.get(c.label);clicked[m.ui.Value+1]=value;
           td.setAttribute('role','button');td.tabIndex=0;
@@ -358,7 +350,7 @@ var SeasonalityHeatMap = (function () {
     if(s.columnAxis==='Bottom'){const foot=el('tfoot');foot.appendChild(header);table.appendChild(foot);}
     scroll.appendChild(table);root.appendChild(scroll);
     const footer=el('div',null,'shm-footer');
-    footer.appendChild(el('span',rows.length+' rows · '+cols.length+' columns · Missing values excluded'+(hasTotal?' · Totals: '+s.totalMethod.toLowerCase():'')));
+    footer.appendChild(el('span',rows.length+' rows · '+cols.length+' columns · Missing values excluded'+(hasTotal?' · Totals: sum':'')));
     if(s.showLegend){const legend=el('div',null,'shm-legend');legend.append(el('span',format(scale.min,s,m.ui.Value)));const ramp=el('span',null,'shm-ramp');ramp.style.background=scale.legend;ramp.dataset.colorCount=scale.count||'Automatic';legend.append(ramp,el('span',format(scale.max,s,m.ui.Value)));legend.title=(scale.count?scale.count+' color bands.':'Continuous gradient.')+' Lowest to highest displayed cell value. Total column uses its own range.';footer.appendChild(legend);}
     root.appendChild(footer);return m;
   }

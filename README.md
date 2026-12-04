@@ -56,11 +56,11 @@ The manifest defines plugin controls under **Custom**. Native Palette changes dr
 
 - Every summary operates on the **displayed cell values** in its column after Zoho filters and aggregation. Average is an unweighted average of cells. An average of pre-aggregated averages is not a weighted record-level mean. Median is the median of cells, not underlying records.
 - Missing or null values are excluded. Numeric zero is included in average, median, and sum, and counted separately from positive/negative. An entirely missing column displays `—`, including its counts. Missing categories absent from the dataset are not invented.
-- Positive/negative shows counts of values strictly above/below zero. Its tooltip also reports zero and non-missing counts. It does not add a win-rate row.
-- Total **Sum** adds non-missing displayed cells. Total **Compound return** computes `product(1 + return) - 1`; percentage-point inputs are divided by 100 first. For example, +10% followed by −10% gives a −1% compounded total and a 0% sum.
-- **Percent points** means `5` displays as `+5.00%`. **Percent fraction** means `0.05` displays as `+5.00%`. Choose this explicitly to match the raw values Zoho passes. Compound return is available only for these formats and rejects losses below −100%.
+- **Comparison** (previously “Show Up / Down”) shows counts of values strictly above/below zero. Its tooltip also reports zero and non-missing counts. Its saved setting ID and editable row title are retained. It does not add a win-rate row.
+- Totals always sum non-missing displayed cells. The calculation selector has been removed; older saved calculation choices are ignored. For example, +10% followed by −10% gives a 0% sum.
+- **Percent points** means `5` displays as `+5.00%`. **Percent fraction** means `0.05` displays as `+5.00%`. Choose this explicitly to match the raw values Zoho passes.
 - **Only total complete rows** requires a value for every displayed column. It does not require 12 months if fewer than 12 columns exist in the filtered data. Otherwise partial totals use available cells.
-- Summaries in the total column summarize the row totals. The sum summary always adds values, including when the total column uses compounding. Summaries never include other summary rows.
+- Summaries in the total column summarize the row totals. Summaries never include other summary rows.
 - Duplicate row/column pairs produce a visible error. Aggregate the Value measure by the two dimensions in Zoho. The duplicate-cell option and its client-side merge behavior have been removed.
 - Cell colors follow the full data range, with no sign-based endpoints; totals use their own range. Cell text, signs, and counts provide information beyond color.
 - Swapping axes happens before totals and summaries are computed. Totals consequently summarize the newly displayed rows.

@@ -37,7 +37,6 @@ groups = {
     'Advanced': [
         setting('totalPosition', 'Total position', 'Last', ['Hidden', 'First', 'Last']),
         setting('totalTitle', 'Total title', 'Total'),
-        setting('totalMethod', 'Total calculation', 'Sum', ['Sum', 'Compound return']),
         setting('requireComplete', 'Only total complete rows', False),
     ],
     'Palette': [
@@ -49,7 +48,9 @@ groups = {
 }
 for key, title, enabled in [('PositiveNegative','Up / Down',True), ('Average','Average',True), ('Median','Median',True), ('Sum','Sum',False)]:
     title_key = key[0].lower() + key[1:] + 'Title'
-    groups['Advanced'].extend([setting('show'+key, 'Show '+title, enabled), setting(title_key, title+' title', title)])
+    toggle_label = 'Comparison' if key == 'PositiveNegative' else 'Show '+title
+    title_label = 'Comparison title' if key == 'PositiveNegative' else title+' title'
+    groups['Advanced'].extend([setting('show'+key, toggle_label, enabled), setting(title_key, title_label, title)])
 groups['Advanced'].extend(font_settings('advanced', 'Advanced'))
 
 manifest = dict(name='Seasonality Heat Map', icon='icons/heatmap.png', dependencies=[], structure=[
