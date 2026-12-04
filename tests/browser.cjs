@@ -67,6 +67,18 @@ const fs = require('node:fs');
     assert.match(await page.locator('#chart td[data-cell]').first().textContent(),/^-?\d+\.\d{3}$/);
     assert.equal(await page.locator('#fontMode,#advancedFontMode').count(),0);
     assert.equal(await page.locator('#fontFamily').isEnabled(),true);
+    const families=['Default','SansSerif','Serif','Arial','Courier New','Georgia','Tahoma','Times New Roman','Trebuchet','Verdana','Comic Sans MS','Lato','Puvi'];
+    for(const selector of ['#fontFamily','#advancedFontFamily']) assert.deepEqual(await page.locator(selector+' option').allTextContents(),families);
+    for(const family of families){
+      await page.locator('#fontFamily').selectOption(family);
+      await page.locator('#advancedFontFamily').selectOption(family);
+      const css=await page.evaluate(()=>{
+        const selected=document.getElementById('fontFamily').value;
+        const probe=document.createElement('div');probe.style.fontFamily=SeasonalityHeatMap.fontFamilyCSS(selected);
+        return {expected:probe.style.fontFamily,actual:document.querySelector('#chart .shm-root').style.fontFamily,advanced:document.querySelector('#chart .shm-root').style.getPropertyValue('--shm-advanced-family')};
+      });
+      assert.equal(css.actual,css.expected);assert.ok(css.advanced.length>0);
+    }
     await page.locator('#fontFamily').selectOption('Georgia');
     await page.locator('#fontSize').selectOption('16');
     await page.locator('#fontStyle').selectOption('Bold Italic');
@@ -81,6 +93,9 @@ const fs = require('node:fs');
       const advanced=await page.locator(selector).first().evaluate(e=>{const s=getComputedStyle(e);return [s.fontFamily,s.fontSize,s.fontWeight,s.fontStyle,s.color];});
       assert.deepEqual(advanced,['Verdana','14px','400','normal','rgb(101, 67, 33)']);
     }
+    await page.locator('#fontFamily').selectOption('Georgia');
+    await page.locator('#advancedFontFamily').selectOption('Default');
+    assert.equal(await page.locator('#chart .shm-summary th').first().evaluate(e=>getComputedStyle(e).fontFamily),'Georgia');
     await page.locator('#reset').click();
     await page.locator('#nativeRowTitle').fill('Fiscal year');
     await page.locator('#nativeColumnTitle').fill('Reporting period');

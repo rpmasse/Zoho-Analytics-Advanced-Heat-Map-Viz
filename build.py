@@ -15,7 +15,7 @@ def font_settings(prefix='', scope='Chart'):
     def key(name):
         return prefix + name[0].upper() + name[1:] if prefix else name
     return [
-        setting(key('fontFamily'), 'Font family', 'Arial', ['Arial', 'Verdana', 'Tahoma', 'Trebuchet MS', 'Georgia', 'Times New Roman', 'Courier New']),
+        setting(key('fontFamily'), 'Font family', 'Arial', ['Default', 'SansSerif', 'Serif', 'Arial', 'Courier New', 'Georgia', 'Tahoma', 'Times New Roman', 'Trebuchet', 'Verdana', 'Comic Sans MS', 'Lato', 'Puvi']),
         setting(key('fontSize'), 'Font size', '12', ['8','9','10','11','12','13','14','16','18','20','24','28','32','36']),
         setting(key('fontStyle'), 'Font style', 'Bold' if prefix else 'Regular', ['Regular','Bold','Italic','Bold Italic']),
         dict(uniqueName=key('fontColor'), type='colorComponent', label='Font color', defaultValue='#24333b'),

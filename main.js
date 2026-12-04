@@ -17,7 +17,16 @@ var SeasonalityHeatMap = (function () {
     advancedFontFamily: 'Arial', advancedFontSize: '12', advancedFontStyle: 'Bold', advancedFontColor: '#24333b'
   };
   const renderSettings = new WeakMap();
-  const fontFamilies = ['Arial', 'Verdana', 'Tahoma', 'Trebuchet MS', 'Georgia', 'Times New Roman', 'Courier New'];
+  const fontFamilies = ['Default', 'SansSerif', 'Serif', 'Arial', 'Courier New', 'Georgia', 'Tahoma', 'Times New Roman', 'Trebuchet', 'Verdana', 'Comic Sans MS', 'Lato', 'Puvi'];
+  function fontFamilyCSS(name) {
+    const aliases = {
+      Default: 'inherit', SansSerif: 'sans-serif', Serif: 'serif',
+      Trebuchet: '"Trebuchet MS", sans-serif',
+      Lato: 'Lato, LatoReg, sans-serif',
+      Puvi: 'Puvi, "Zoho Puvi", Zoho_Puvi_Regular, sans-serif'
+    };
+    return Object.hasOwn(aliases,name) ? aliases[name] : fontFamilies.includes(name) ? name : 'Arial';
+  }
   const months = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
   const palettes = {
     Viridis: ['#440154','#3b528b','#21918c','#5ec962','#fde725'],
@@ -96,6 +105,7 @@ var SeasonalityHeatMap = (function () {
     for (const key of ['totalTitle','averageTitle','medianTitle','sumTitle','positiveNegativeTitle','rowTitle','columnTitle']) out[key] = String(out[key]);
     for (const prefix of ['', 'advanced']) {
       const key = name => prefix ? prefix + name[0].toUpperCase() + name.slice(1) : name;
+      if (out[key('fontFamily')] === 'Trebuchet MS') out[key('fontFamily')] = 'Trebuchet';
       if (!fontFamilies.includes(out[key('fontFamily')])) out[key('fontFamily')] = 'Arial';
       out[key('fontSize')] = Math.max(8, Math.min(36, Number(out[key('fontSize')]) || 12));
       if (!parseColor(out[key('fontColor')])) out[key('fontColor')] = defaults[key('fontColor')];
@@ -283,10 +293,10 @@ var SeasonalityHeatMap = (function () {
       const italic = s[key('fontStyle')].includes('Italic') ? 'italic' : 'normal';
       if (advanced) {
         root.classList.add('shm-font-advanced');
-        for (const [name,value] of Object.entries({family:s.advancedFontFamily,size:s.advancedFontSize+'px',weight,style:italic,color:s.advancedFontColor})) root.style.setProperty('--shm-advanced-'+name,value);
+        for (const [name,value] of Object.entries({family:fontFamilyCSS(s.advancedFontFamily),size:s.advancedFontSize+'px',weight,style:italic,color:s.advancedFontColor})) root.style.setProperty('--shm-advanced-'+name,value);
       } else {
         root.classList.add('shm-font-custom');
-        Object.assign(root.style,{fontFamily:s.fontFamily,fontSize:s.fontSize+'px',fontWeight:weight,fontStyle:italic});
+        Object.assign(root.style,{fontFamily:fontFamilyCSS(s.fontFamily),fontSize:s.fontSize+'px',fontWeight:weight,fontStyle:italic});
         root.style.setProperty('--shm-weight',weight); root.style.setProperty('--shm-fg',s.fontColor); root.style.setProperty('--shm-cell-fg',s.fontColor);
       }
     }
@@ -367,6 +377,6 @@ var SeasonalityHeatMap = (function () {
     if(s.showLegend){const legend=el('div',null,'shm-legend');legend.append(el('span',format(scale.min,s,m.ui.Value)));const ramp=el('span',null,'shm-ramp');ramp.style.background=scale.legend;ramp.dataset.colorCount=scale.count||'Automatic';legend.append(ramp,el('span',format(scale.max,s,m.ui.Value)));legend.title=(scale.count?scale.count+' color bands.':'Continuous gradient.')+' Lowest to highest displayed cell value. Total column uses its own range.';footer.appendChild(legend);}
     root.appendChild(footer);return m;
   }
-  return {defaults, settings, model, stats, format, dimensionLabel, gradientStops, gradientScale, parseColor, columnTitle, render};
+  return {defaults, settings, model, stats, format, dimensionLabel, gradientStops, gradientScale, parseColor, columnTitle, fontFamilyCSS, render};
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = SeasonalityHeatMap;

@@ -42,13 +42,19 @@
         "defaultValue": "Arial",
         "type": "dropdown",
         "options": [
+          "Default",
+          "SansSerif",
+          "Serif",
           "Arial",
-          "Verdana",
-          "Tahoma",
-          "Trebuchet MS",
+          "Courier New",
           "Georgia",
+          "Tahoma",
           "Times New Roman",
-          "Courier New"
+          "Trebuchet",
+          "Verdana",
+          "Comic Sans MS",
+          "Lato",
+          "Puvi"
         ]
       },
       {
@@ -254,13 +260,19 @@
         "defaultValue": "Arial",
         "type": "dropdown",
         "options": [
+          "Default",
+          "SansSerif",
+          "Serif",
           "Arial",
-          "Verdana",
-          "Tahoma",
-          "Trebuchet MS",
+          "Courier New",
           "Georgia",
+          "Tahoma",
           "Times New Roman",
-          "Courier New"
+          "Trebuchet",
+          "Verdana",
+          "Comic Sans MS",
+          "Lato",
+          "Puvi"
         ]
       },
       {

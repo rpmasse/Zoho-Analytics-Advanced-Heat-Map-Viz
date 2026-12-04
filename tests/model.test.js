@@ -112,6 +112,17 @@ test('manifest exposes only requested menus and sorting choices', () => {
   for(const key of ['totalTitle','averageTitle','medianTitle','sumTitle','positiveNegativeTitle','advancedFontFamily']) assert.ok(manifest.settings.Advanced.some(s=>s.uniqueName===key));
   assert.ok(manifest.settings.Format.some(s=>s.uniqueName==='rowTitle'));
   assert.ok(manifest.settings.Format.some(s=>s.uniqueName==='columnTitle'));
+  const families=['Default','SansSerif','Serif','Arial','Courier New','Georgia','Tahoma','Times New Roman','Trebuchet','Verdana','Comic Sans MS','Lato','Puvi'];
+  for (const key of ['fontFamily','advancedFontFamily']) assert.deepEqual(all.find(s=>s.uniqueName===key).options,families);
+  for(const family of families){
+    assert.equal(heatmap.settings({fontFamily:family}).fontFamily,family);
+    assert.equal(heatmap.settings({advancedFontFamily:family}).advancedFontFamily,family);
+  }
+  assert.equal(heatmap.settings({fontFamily:'Trebuchet MS'}).fontFamily,'Trebuchet');
+  assert.equal(heatmap.fontFamilyCSS('Default'),'inherit');
+  assert.equal(heatmap.fontFamilyCSS('SansSerif'),'sans-serif');
+  assert.equal(heatmap.fontFamilyCSS('Serif'),'serif');
+  assert.ok(heatmap.fontFamilyCSS('Puvi').includes('Zoho_Puvi_Regular'));
 });
 
 test('native RGBA palette arrays preserve all valid colors, including alpha and sparse entries', () => {

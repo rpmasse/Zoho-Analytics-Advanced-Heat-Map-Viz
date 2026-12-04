@@ -33,6 +33,7 @@ Use the existing visual's **Update** action under **Organization Settings → Cu
 - **Show data labels** hides the numeric labels in data cells, including totals, while preserving colors, tooltips, accessible values, and the summary rows.
 - **Data Label → Zoho column format** (the default) uses Zoho's numeric formatter. Set decimal places in Zoho's Format controls in this mode. The plugin's decimals setting applies to Number, Percent points, and Percent fraction.
 - The font controls under **Advanced** apply directly to all total headers/cells and all summary labels/values. No font mode switch is required. In the demo, fields have consistent full widths. The plugin manifest does not control the layout of Zoho's own settings widgets.
+- Both font-family dropdowns contain exactly, in order: **Default, SansSerif, Serif, Arial, Courier New, Georgia, Tahoma, Times New Roman, Trebuchet, Verdana, Comic Sans MS, Lato, Puvi**. Default inherits the surrounding chart/application family (and Advanced Default inherits the chart family); SansSerif/Serif use browser generics; Trebuchet uses Trebuchet MS. Existing saved Trebuchet MS values migrate to Trebuchet. Lato and Puvi include Zoho's registered aliases (`LatoReg` and `Zoho_Puvi_Regular`). The visual uses fonts already available to the browser/Zoho page; it does not download or redistribute font files. Outside Zoho, a missing font uses its browser fallback.
 
 ## Gradient palettes
 
