@@ -23,7 +23,86 @@
     ]
   ],
   "settings": {
+    "Format": [
+      {
+        "uniqueName": "fontMode",
+        "label": "Chart font",
+        "defaultValue": "Default",
+        "type": "dropdown",
+        "options": [
+          "Default",
+          "Custom"
+        ]
+      },
+      {
+        "uniqueName": "fontFamily",
+        "label": "Font family",
+        "defaultValue": "Arial",
+        "type": "dropdown",
+        "options": [
+          "Arial",
+          "Verdana",
+          "Tahoma",
+          "Trebuchet MS",
+          "Georgia",
+          "Times New Roman",
+          "Courier New"
+        ]
+      },
+      {
+        "uniqueName": "fontSize",
+        "label": "Font size",
+        "defaultValue": "12",
+        "type": "dropdown",
+        "options": [
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "16",
+          "18",
+          "20",
+          "24",
+          "28",
+          "32",
+          "36"
+        ]
+      },
+      {
+        "uniqueName": "fontStyle",
+        "label": "Font style",
+        "defaultValue": "Regular",
+        "type": "dropdown",
+        "options": [
+          "Regular",
+          "Bold",
+          "Italic",
+          "Bold Italic"
+        ]
+      },
+      {
+        "uniqueName": "fontColor",
+        "type": "colorComponent",
+        "label": "Font color",
+        "defaultValue": "#24333b"
+      }
+    ],
     "Axes": [
+      {
+        "uniqueName": "rowTitle",
+        "label": "Row dimension title (blank = automatic)",
+        "defaultValue": "",
+        "type": "inputText"
+      },
+      {
+        "uniqueName": "columnTitle",
+        "label": "Column dimension title (blank = automatic)",
+        "defaultValue": "",
+        "type": "inputText"
+      },
       {
         "uniqueName": "columnAxis",
         "label": "Column labels",
@@ -53,12 +132,11 @@
       {
         "uniqueName": "columnOrder",
         "label": "Column order",
-        "defaultValue": "Calendar / ascending",
+        "defaultValue": "Ascending",
         "type": "dropdown",
         "options": [
-          "Calendar / ascending",
-          "Descending",
-          "Source order"
+          "Ascending",
+          "Descending"
         ]
       },
       {
@@ -68,15 +146,44 @@
         "type": "dropdown",
         "options": [
           "Ascending",
-          "Descending",
-          "Source order"
+          "Descending"
         ]
+      },
+      {
+        "uniqueName": "showDataLabels",
+        "label": "Show data labels",
+        "defaultValue": true,
+        "type": "checkBox"
+      },
+      {
+        "uniqueName": "valueFormat",
+        "label": "Data Label",
+        "defaultValue": "Zoho column format",
+        "type": "dropdown",
+        "options": [
+          "Zoho column format",
+          "Percent points",
+          "Percent fraction",
+          "Number"
+        ]
+      },
+      {
+        "uniqueName": "decimals",
+        "label": "Decimal places (custom number formats)",
+        "defaultValue": "2",
+        "type": "inputText"
+      },
+      {
+        "uniqueName": "compact",
+        "label": "Compact rows",
+        "defaultValue": false,
+        "type": "checkBox"
       }
     ],
-    "Total column": [
+    "Advanced": [
       {
         "uniqueName": "totalPosition",
-        "label": "Position",
+        "label": "Total position",
         "defaultValue": "Last",
         "type": "dropdown",
         "options": [
@@ -87,13 +194,13 @@
       },
       {
         "uniqueName": "totalTitle",
-        "label": "Title",
+        "label": "Total title",
         "defaultValue": "Total",
         "type": "inputText"
       },
       {
         "uniqueName": "totalMethod",
-        "label": "Calculation",
+        "label": "Total calculation",
         "defaultValue": "Sum",
         "type": "dropdown",
         "options": [
@@ -106,9 +213,7 @@
         "label": "Only total complete rows",
         "defaultValue": false,
         "type": "checkBox"
-      }
-    ],
-    "Summary rows": [
+      },
       {
         "uniqueName": "showPositiveNegative",
         "label": "Show Up / Down",
@@ -156,42 +261,88 @@
         "label": "Sum title",
         "defaultValue": "Sum",
         "type": "inputText"
-      }
-    ],
-    "Appearance and data": [
+      },
       {
-        "uniqueName": "valueFormat",
-        "label": "Value format",
-        "defaultValue": "Percent points",
+        "uniqueName": "advancedFontMode",
+        "label": "Advanced font",
+        "defaultValue": "Default",
         "type": "dropdown",
         "options": [
-          "Percent points",
-          "Percent fraction",
-          "Number",
-          "Zoho column format"
+          "Default",
+          "Custom"
         ]
       },
       {
-        "uniqueName": "decimals",
-        "label": "Decimal places (0\u20136)",
-        "defaultValue": "2",
-        "type": "inputText"
-      },
-      {
-        "uniqueName": "duplicateMethod",
-        "label": "Duplicate cells",
-        "defaultValue": "Error",
+        "uniqueName": "advancedFontFamily",
+        "label": "Font family",
+        "defaultValue": "Arial",
         "type": "dropdown",
         "options": [
-          "Error",
-          "Sum",
-          "Average"
+          "Arial",
+          "Verdana",
+          "Tahoma",
+          "Trebuchet MS",
+          "Georgia",
+          "Times New Roman",
+          "Courier New"
+        ]
+      },
+      {
+        "uniqueName": "advancedFontSize",
+        "label": "Font size",
+        "defaultValue": "12",
+        "type": "dropdown",
+        "options": [
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "16",
+          "18",
+          "20",
+          "24",
+          "28",
+          "32",
+          "36"
+        ]
+      },
+      {
+        "uniqueName": "advancedFontStyle",
+        "label": "Font style",
+        "defaultValue": "Bold",
+        "type": "dropdown",
+        "options": [
+          "Regular",
+          "Bold",
+          "Italic",
+          "Bold Italic"
+        ]
+      },
+      {
+        "uniqueName": "advancedFontColor",
+        "type": "colorComponent",
+        "label": "Font color",
+        "defaultValue": "#24333b"
+      }
+    ],
+    "Palette": [
+      {
+        "uniqueName": "colorSource",
+        "label": "Color source",
+        "defaultValue": "Zoho palette",
+        "type": "dropdown",
+        "options": [
+          "Zoho palette",
+          "Custom colors"
         ]
       },
       {
         "uniqueName": "positiveColor",
         "type": "colorComponent",
-        "label": "Positive color",
+        "label": "Positive color (custom / fallback)",
         "defaultValue": "#129b89"
       },
       {
@@ -204,12 +355,6 @@
         "uniqueName": "showLegend",
         "label": "Show color scale",
         "defaultValue": true,
-        "type": "checkBox"
-      },
-      {
-        "uniqueName": "compact",
-        "label": "Compact rows",
-        "defaultValue": false,
         "type": "checkBox"
       }
     ]

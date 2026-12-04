@@ -10,34 +10,49 @@ def setting(name, label, default, options=None):
                 type='dropdown' if options else 'checkBox' if isinstance(default, bool) else 'inputText',
                 **({'options': options} if options else {}))
 
+def font_settings(prefix='', scope='Chart'):
+    def key(name):
+        return prefix + name[0].upper() + name[1:] if prefix else name
+    return [
+        setting(key('fontMode'), scope+' font', 'Default', ['Default', 'Custom']),
+        setting(key('fontFamily'), 'Font family', 'Arial', ['Arial', 'Verdana', 'Tahoma', 'Trebuchet MS', 'Georgia', 'Times New Roman', 'Courier New']),
+        setting(key('fontSize'), 'Font size', '12', ['8','9','10','11','12','13','14','16','18','20','24','28','32','36']),
+        setting(key('fontStyle'), 'Font style', 'Bold' if prefix else 'Regular', ['Regular','Bold','Italic','Bold Italic']),
+        dict(uniqueName=key('fontColor'), type='colorComponent', label='Font color', defaultValue='#24333b'),
+    ]
+
 groups = {
+    'Format': font_settings(),
     'Axes': [
+        setting('rowTitle', 'Row dimension title (blank = automatic)', ''),
+        setting('columnTitle', 'Column dimension title (blank = automatic)', ''),
         setting('columnAxis', 'Column labels', 'Top', ['Top', 'Bottom']),
         setting('rowAxis', 'Row labels', 'Left', ['Left', 'Right']),
         setting('transpose', 'Swap rows and columns', False),
-        setting('columnOrder', 'Column order', 'Calendar / ascending', ['Calendar / ascending', 'Descending', 'Source order']),
-        setting('rowOrder', 'Row order', 'Descending', ['Ascending', 'Descending', 'Source order']),
+        setting('columnOrder', 'Column order', 'Ascending', ['Ascending', 'Descending']),
+        setting('rowOrder', 'Row order', 'Descending', ['Ascending', 'Descending']),
+        setting('showDataLabels', 'Show data labels', True),
+        setting('valueFormat', 'Data Label', 'Zoho column format', ['Zoho column format', 'Percent points', 'Percent fraction', 'Number']),
+        setting('decimals', 'Decimal places (custom number formats)', '2'),
+        setting('compact', 'Compact rows', False),
     ],
-    'Total column': [
-        setting('totalPosition', 'Position', 'Last', ['Hidden', 'First', 'Last']),
-        setting('totalTitle', 'Title', 'Total'),
-        setting('totalMethod', 'Calculation', 'Sum', ['Sum', 'Compound return']),
+    'Advanced': [
+        setting('totalPosition', 'Total position', 'Last', ['Hidden', 'First', 'Last']),
+        setting('totalTitle', 'Total title', 'Total'),
+        setting('totalMethod', 'Total calculation', 'Sum', ['Sum', 'Compound return']),
         setting('requireComplete', 'Only total complete rows', False),
     ],
-    'Summary rows': [],
-    'Appearance and data': [
-        setting('valueFormat', 'Value format', 'Percent points', ['Percent points', 'Percent fraction', 'Number', 'Zoho column format']),
-        setting('decimals', 'Decimal places (0–6)', '2'),
-        setting('duplicateMethod', 'Duplicate cells', 'Error', ['Error', 'Sum', 'Average']),
-        dict(uniqueName='positiveColor', type='colorComponent', label='Positive color', defaultValue='#129b89'),
+    'Palette': [
+        setting('colorSource', 'Color source', 'Zoho palette', ['Zoho palette','Custom colors']),
+        dict(uniqueName='positiveColor', type='colorComponent', label='Positive color (custom / fallback)', defaultValue='#129b89'),
         dict(uniqueName='negativeColor', type='colorComponent', label='Negative color', defaultValue='#e46177'),
         setting('showLegend', 'Show color scale', True),
-        setting('compact', 'Compact rows', False),
     ],
 }
 for key, title, enabled in [('PositiveNegative','Up / Down',True), ('Average','Average',True), ('Median','Median',True), ('Sum','Sum',False)]:
     title_key = key[0].lower() + key[1:] + 'Title'
-    groups['Summary rows'].extend([setting('show'+key, 'Show '+title, enabled), setting(title_key, title+' title', title)])
+    groups['Advanced'].extend([setting('show'+key, 'Show '+title, enabled), setting(title_key, title+' title', title)])
+groups['Advanced'].extend(font_settings('advanced', 'Advanced'))
 
 manifest = dict(name='Seasonality Heat Map', icon='icons/heatmap.png', dependencies=[], structure=[
     ['Rows','single','DIMENSIONAL',''], ['Columns','single','DIMENSIONAL',''], ['Value','single','MEASURE','']
@@ -56,4 +71,7 @@ with ZipFile(ROOT/'dist/seasonality-heatmap-zoho.zip','w',ZIP_DEFLATED) as archi
         archive.write(ROOT/name,name)
 demo = (ROOT/'demo-template.html').read_text().replace('/*__MAIN__*/',(ROOT/'main.js').read_text()).replace('/*__MANIFEST__*/',json.dumps(manifest))
 (ROOT/'dist/seasonality-demo.html').write_text(demo)
-print('Built dist/seasonality-heatmap-zoho.zip and dist/seasonality-demo.html')
+with ZipFile(ROOT/'dist/seasonality-source.zip','w',ZIP_DEFLATED) as archive:
+    for name in ['README.md','ZAViz_Manifest.json','main.js','build.py','demo-template.html','icons/heatmap.png','tests/model.test.js','tests/browser.cjs']:
+        archive.write(ROOT/name,name)
+print('Built plugin ZIP, offline demo, and source ZIP in dist/')

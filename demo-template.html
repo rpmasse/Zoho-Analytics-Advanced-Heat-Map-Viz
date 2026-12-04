@@ -5,6 +5,9 @@
 <style>
 *{box-sizing:border-box}body{margin:0;color:#24333b;background:#f5f7f9;font:14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}button,input,select{font:inherit}header{height:76px;background:white;border-bottom:1px solid #e0e7eb;padding:0 32px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:12px}.logo{display:grid;grid-template-columns:repeat(3,6px);gap:3px;padding:13px;background:#edf8f4;border-radius:10px}.logo i{height:6px;background:#259f8a;border-radius:1px}.logo i:nth-child(3n){background:#f09ca7}.name{font-size:17px;font-weight:650;letter-spacing:-.5px}.sub{font-size:11px;color:#71818c}.badge{font-size:10px;border:1px solid #dce5e7;padding:5px 9px;border-radius:5px;color:#63757e;letter-spacing:.08em}.layout{max-width:1640px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;padding:32px}.eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:.13em;font-weight:700;color:#23816e}h1{font-size:29px;line-height:1.2;letter-spacing:-1px;margin:8px 0 10px}.intro{color:#75818a;font-size:12px;margin-bottom:24px}.panel{background:white;border:1px solid #e0e7eb;border-radius:11px;padding:22px;box-shadow:0 2px 4px #172c3710}.panel-top{display:flex;justify-content:space-between;align-items:start;margin-bottom:22px}.panel-top h2{font-size:16px;margin:0 0 3px;letter-spacing:-.2px}.muted{font-size:11px;color:#798891}.sample{display:inline-block;background:#f0f4f6;padding:4px 8px;border-radius:4px;font-size:10px;color:#6a7b84}.chart{height:660px;min-width:0}.notes{display:flex;gap:18px;flex-wrap:wrap;font-size:11px;color:#75838d;padding:18px 2px}.notes b{color:#53656f;font-weight:500}.settings{align-self:start;background:#fff;border:1px solid #e0e7eb;border-radius:11px;overflow:hidden}.settings-title{padding:17px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e7ecef;font-weight:600;font-size:13px}button{cursor:pointer;border:1px solid #dfe6e9;background:#fff;border-radius:5px;padding:5px 10px;font-size:11px;color:#527168}button:hover{background:#eef7f3}details{border-bottom:1px solid #e7ecef;padding:0 18px 12px}details:last-child{border:0}summary{font-size:12px;cursor:pointer;padding:16px 0 5px;font-weight:600}.field{display:grid;gap:5px;margin-top:11px;font-size:11px;color:#64747e}.field input:not([type=checkbox]):not([type=color]),select{width:100%;height:32px;padding:5px 8px;border:1px solid #d9e2e7;border-radius:5px;background:#fff;color:#374953;font-size:11px}.field input[type=color]{width:100%;height:30px;padding:1px 3px;background:white;border:1px solid #d9e2e7;border-radius:4px}.check{display:flex;align-items:center;justify-content:space-between;gap:10px}.check input{accent-color:#168a76;width:14px;height:14px}.help{font-size:10px;line-height:1.6;color:#8a969e;padding:15px 18px;background:#fafcfc}footer{padding:2px 34px 25px;color:#8b969e;font-size:10px}a{color:#237d6c}#status{color:#16836f;font-size:11px}input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #168a76;outline-offset:3px}@media(max-width:1050px){.layout{grid-template-columns:minmax(0,1fr);padding:22px}.settings{width:100%}.chart{height:590px}header{padding:0 22px}}@media(max-width:550px){h1{font-size:25px}.badge{display:none}.layout{padding:16px;gap:16px}.panel{padding:14px}.panel-top{gap:10px}.chart{height:530px}header{padding:0 16px}.intro{max-width:300px}}
 </style>
+<style>
+.field input:disabled,.field select:disabled{opacity:.5;cursor:not-allowed;background:#f6f8f9}.preview-help{font-size:10px;color:#7b8a93;line-height:1.6;margin-top:12px}.field input,.field select{box-sizing:border-box;min-width:0}.settings details[data-group="Advanced"] input:not([type=checkbox]),.settings details[data-group="Advanced"] select{width:100%}
+</style>
 <header><div class="brand"><div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><div class="name">Seasonality</div><div class="sub">Custom visualization for Zoho Analytics</div></div></div><span class="badge">INTERACTIVE DEMO</span></header>
 <main class="layout"><section><div class="eyebrow">A clearer view of the pattern</div><h1>Every period. In perspective.</h1><p class="intro">Explore seasonal patterns with flexible axes, totals, and the summaries that matter to you.</p><div class="panel"><div class="panel-top"><div><h2>Monthly performance</h2><div class="muted">Return by year and month · percentage points</div></div><span class="sample">Synthetic sample data</span></div><div id="chart" class="chart"></div></div><div class="notes"><span><b>▲ Positive / ▼ Negative</b> counts exclude zero</span><span>— Missing value</span><span id="status" role="status">Settings apply instantly</span></div></section><aside class="settings"><div class="settings-title">Chart settings<button id="reset" type="button">Reset</button></div><div id="settings"></div><div class="help">Each summary can appear once. Titles are editable. Totals follow the displayed rows when axes are swapped.<br><br>Percent points: 5 means 5%. Percent fraction: 0.05 means 5%.</div></aside></main>
 <footer>Inspired by the Yahoo Finance seasonality layout. Sample values are illustrative and are not BRK-B market data. No network access is used by this demo.</footer>
@@ -14,15 +17,37 @@ const manifest = /*__MANIFEST__*/;
 const chart = document.getElementById('chart');
 const controls = new Map();
 const state = Object.assign({}, SeasonalityHeatMap.defaults);
-const labels = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 let seed = 12345;
 function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
 const sample=[];
-for(let year=2026;year>=2009;year--) for(let month=0;month<12;month++) sample.push([year, labels[month], year===2026&&month>8?null:Math.round(((random()-.43)*17+(month===10?2.4:0))*100)/100]);
-const metadata={columns:[{dropBoxName:'Rows',dataindex:0,columnname:'Year'},{dropBoxName:'Columns',dataindex:1,columnname:'Month'},{dropBoxName:'Value',dataindex:2,columnname:'Return'}],customSettings:state};
-function draw(){const result=generateCustomVisual(chart,sample,metadata);document.getElementById('status').textContent=result.error?'Review chart settings':'Settings applied';}
+for(let year=2026;year>=2009;year--) for(let month=0;month<12;month++) sample.push([Date.UTC(year,0,1), Date.UTC(2000,month,1), year===2026&&month>8?null:Math.round(((random()-.43)*17+(month===10?2.4:0))*100)/100]);
+const metadata={columns:[{dropBoxName:'Rows',dataindex:0,columnname:'Year',operation:'YEAR'},{dropBoxName:'Columns',dataindex:1,columnname:'Month',operation:'MONTH'},{dropBoxName:'Value',dataindex:2,columnname:'Return',operation:'SUM'}],customSettings:state};
+// The standalone demo supplies the same documented utility API as Zoho.
+window.ZAViz_Utils={
+  getFormattedValue(index,value){
+    const timestamp=Number(value);
+    if(index<3&&Number.isFinite(timestamp)&&Math.abs(timestamp)>=1e11){
+      const date=new Date(timestamp);
+      return index===1?String(date.getUTCFullYear()):date.toLocaleString('en-US',{month:document.getElementById('dimensionLength')?.value==='Long'?'long':'short',timeZone:'UTC'});
+    }
+    return index===3?(Number(value)>0?'+':'')+Number(value).toFixed(2)+'%':String(value);
+  },
+  getSuitableStyle(type){return type==='legendColor'?(document.getElementById('demoAccent')?.value||'#129b89'):type==='backgroundColor'?'#ffffff':'#24333b';}
+};
+function draw(){
+  const result=generateCustomVisual(chart,sample,metadata);
+  document.getElementById('status').textContent=result.error?'Review chart settings':'Settings applied';
+  for(const prefix of ['', 'advanced']){
+    const key=name=>prefix?prefix+name[0].toUpperCase()+name.slice(1):name;
+    for(const name of ['fontFamily','fontSize','fontStyle','fontColor']){
+      const input=controls.get(key(name));if(input)input.disabled=state[key('fontMode')]!=='Custom';
+    }
+  }
+  if(controls.has('positiveColor'))controls.get('positiveColor').disabled=state.colorSource==='Zoho palette';
+  if(controls.has('decimals'))controls.get('decimals').disabled=state.valueFormat==='Zoho column format';
+}
 for(const [group,items] of Object.entries(manifest.settings)){
-  const details=document.createElement('details');details.open=group!=='Appearance and data';
+  const details=document.createElement('details');details.open=group==='Axes'||group==='Palette';details.dataset.group=group;
   const summary=document.createElement('summary');summary.textContent=group;details.appendChild(summary);
   for(const item of items){
     const field=document.createElement('label');field.className='field';const caption=document.createElement('span');caption.textContent=item.label;
@@ -35,6 +60,10 @@ for(const [group,items] of Object.entries(manifest.settings)){
     field.append(caption,input);details.appendChild(field);controls.set(item.uniqueName,input);
   }document.getElementById('settings').appendChild(details);
 }
-document.getElementById('reset').addEventListener('click',()=>{Object.assign(state,SeasonalityHeatMap.defaults);for(const [key,input]of controls)if(input.type==='checkbox')input.checked=state[key];else input.value=state[key];draw();});
+const preview=document.createElement('details');preview.dataset.group='Preview';
+preview.innerHTML='<summary>Zoho formatting preview</summary><label class="field">Dimension labels<select id="dimensionLength"><option>Short</option><option>Long</option></select></label><label class="field">Zoho palette accent<input id="demoAccent" type="color" value="#129b89"></label><p class="preview-help">These controls simulate the formats Zoho supplies. In Zoho, use the report’s Format and Palette controls. The public API supplies one palette accent; the negative color is set under Custom → Palette.</p>';
+for(const input of preview.querySelectorAll('input,select'))input.addEventListener('input',draw);
+document.getElementById('settings').appendChild(preview);
+document.getElementById('reset').addEventListener('click',()=>{Object.assign(state,SeasonalityHeatMap.defaults);for(const [key,input]of controls)if(input.type==='checkbox')input.checked=state[key];else input.value=state[key];document.getElementById('dimensionLength').value='Short';document.getElementById('demoAccent').value='#129b89';draw();});
 draw();
 </script></html>

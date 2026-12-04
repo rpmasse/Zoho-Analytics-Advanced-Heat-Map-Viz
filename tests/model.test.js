@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const heatmap = require('../main.js');
-const model = (data, settings = {}, meta = {}) => heatmap.model(data, meta, settings);
+const model = (data, settings = {}, meta = {}) => heatmap.model(data, meta, {valueFormat:'Percent points',...settings});
 
 test('summary statistics exclude missing cells and keep zeros', () => {
   assert.deepEqual(heatmap.stats([null, -2, 0, 4, 8]), {n:4,sum:10,average:2.5,median:2,positive:2,negative:1,zero:1});
@@ -38,12 +38,11 @@ test('mapping honors dataindex rather than assuming column order', () => {
   assert.deepEqual(model([['Jan',3,2025]],{},meta).values,[[3]]);
   assert.throws(()=>model([],{}, {columns:[{dropBoxName:'Other',dataindex:0}]}),/Map one column/);
 });
-test('duplicate cells require explicit merge behavior', () => {
+test('duplicate cells require aggregation in Zoho, including on older reports', () => {
   const rows=[[1,'Jan',2],[1,'Jan',4],[1,'Jan',null]];
   assert.throws(()=>model(rows),/More than one value/);
-  assert.deepEqual(model(rows,{duplicateMethod:'Sum'}).values,[[6]]);
-  assert.deepEqual(model(rows,{duplicateMethod:'Average'}).values,[[3]]);
-  assert.deepEqual(model([[1,'Jan',null],[1,'Jan',null]],{duplicateMethod:'Sum'}).values,[[null]]);
+  assert.throws(()=>model(rows,{duplicateMethod:'Sum'}),/Aggregate the Value measure/);
+  assert.throws(()=>model(rows,{duplicateMethod:'Average'}),/Aggregate the Value measure/);
 });
 test('transposing recomputes summaries and totals over displayed cells', () => {
   const m=model([[2025,'Jan',1],[2025,'Feb',2],[2024,'Jan',3],[2024,'Feb',4]], {transpose:true,rowOrder:'Ascending'});
@@ -60,16 +59,55 @@ test('invalid numeric input and missing categories are visible errors', () => {
   assert.equal(model([[1,'Jan','0']]).values[0][0],0);
 });
 test('formatting normalizes rounded negative zero and percent scale', () => {
-  const s=heatmap.settings({});
+  const s=heatmap.settings({valueFormat:'Percent points'});
   assert.equal(heatmap.format(-.00001,s,2),'0.00%');
   assert.equal(heatmap.format(.05,heatmap.settings({valueFormat:'Percent fraction'}),2),'+5.00%');
   assert.equal(heatmap.format(null,s,2),'—');
   assert.equal(heatmap.settings({showAverage:'false'}).showAverage,false);
 });
-test('source ordering and numeric month ordering are preserved intentionally', () => {
+test('sorts ascending/descending and migrates removed source order', () => {
   const rows=[[2,'12',1],[1,'2',2],[3,'1',3]];
   assert.deepEqual(model(rows).cols,['1','2','12']);
   const m=model(rows,{rowOrder:'Source order',columnOrder:'Source order'});
-  assert.deepEqual(m.rows,['2','1','3']);
-  assert.deepEqual(m.cols,['12','2','1']);
+  assert.deepEqual(m.rows,['3','2','1']);
+  assert.deepEqual(m.cols,['1','2','12']);
+  assert.deepEqual(model(rows,{columnOrder:'Descending'}).cols,['12','2','1']);
+});
+
+test('timestamp year and month buckets display dates instead of epoch milliseconds', () => {
+  assert.equal(heatmap.dimensionLabel(1767225600000,{operation:'YEAR'},0),'2026');
+  assert.equal(heatmap.dimensionLabel(1735689600000,{operation:'YEAR'},0),'2025');
+  assert.equal(heatmap.dimensionLabel(1767225600000,{operation:'MONTH'},1),'January');
+  assert.equal(heatmap.dimensionLabel(2026,{operation:'YEAR'},0),'2026');
+  assert.equal(heatmap.dimensionLabel(1767225600000,{operation:'GROUPBY'},0),'1767225600000');
+});
+test('both dimensions use native short/long formatting with one-based utility indices', () => {
+  const calls=[];
+  global.ZAViz_Utils={getFormattedValue:(index,value)=>{calls.push([index,value]);return index===1?'2026':index===2?'September':'USD 12.00';}};
+  try {
+    assert.equal(heatmap.dimensionLabel(1767225600000,{operation:'YEAR'},0),'2026');
+    assert.equal(heatmap.dimensionLabel(1788220800000,{operation:'MONTH'},1),'September');
+    assert.equal(heatmap.format(12,heatmap.settings({}),2),'USD 12.00');
+    assert.deepEqual(calls,[[1,1767225600000],[2,1788220800000],[3,12]]);
+    global.ZAViz_Utils.getFormattedValue=(_,value)=>String(value);
+    assert.equal(heatmap.dimensionLabel(1767225600000,{operation:'YEAR'},0),'2026');
+    global.ZAViz_Utils.getFormattedValue=()=>{throw new Error('unavailable');};
+    assert.equal(heatmap.dimensionLabel('Actual dimension value',{},1),'Actual dimension value');
+  } finally {delete global.ZAViz_Utils;}
+});
+test('blank titles remain blank and title IDs/colors migrate without resetting', () => {
+  const s=heatmap.settings({totalTitle:'',averageTitle:'Mean',positiveColor:'#112233',columnOrder:'Calendar / ascending'});
+  assert.equal(s.totalTitle,'');assert.equal(s.averageTitle,'Mean');
+  assert.equal(s.colorSource,'Custom colors');assert.equal(s.columnOrder,'Ascending');
+  assert.equal(heatmap.settings({averageTitle:undefined}).averageTitle,'Average');
+});
+test('manifest exposes only requested menus and sorting choices', () => {
+  const manifest=require('../ZAViz_Manifest.json');
+  assert.deepEqual(Object.keys(manifest.settings),['Format','Axes','Advanced','Palette']);
+  const all=Object.values(manifest.settings).flat();
+  assert.equal(new Set(all.map(s=>s.uniqueName)).size,all.length);
+  assert.ok(!all.some(s=>s.uniqueName==='duplicateMethod'));
+  for(const key of ['rowOrder','columnOrder']) assert.deepEqual(all.find(s=>s.uniqueName===key).options,['Ascending','Descending']);
+  assert.equal(manifest.settings.Axes.find(s=>s.uniqueName==='valueFormat').label,'Data Label');
+  for(const key of ['totalTitle','averageTitle','medianTitle','sumTitle','positiveNegativeTitle','advancedFontMode']) assert.ok(manifest.settings.Advanced.some(s=>s.uniqueName===key));
 });
