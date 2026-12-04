@@ -155,14 +155,9 @@ var SeasonalityHeatMap = (function () {
     return result;
   }
   function columnDescriptor(meta, role) {
-    const descriptor = (meta.columns || []).find(c=>c.dropBoxName===role);
-    if (typeof ZAViz_Utils !== 'undefined' && typeof ZAViz_Utils.getColumnData === 'function') {
-      try {
-        const found = ZAViz_Utils.getColumnData(meta,role);
-        if (Array.isArray(found) && found[0]) return Object.assign({},descriptor,found[0]);
-      } catch (_) { /* Metadata supplied directly remains usable without the helper. */ }
-    }
-    return descriptor;
+    // Use the render metadata directly. Unsupported utility names can return callable
+    // stubs that display a Zoho alert, even behind typeof checks and try/catch.
+    return (meta.columns || []).find(c=>c.dropBoxName===role);
   }
   function columnTitle(column, fallback) {
     if (!column) return fallback;

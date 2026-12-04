@@ -8,7 +8,8 @@ const fs = require('node:fs');
   const browser=await chromium.launch({headless:true,executablePath,args:['--no-sandbox']});
   try {
     const page=await browser.newPage({viewport:{width:1560,height:1120},deviceScaleFactor:1});
-    const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    const errors=[],dialogs=[];page.on('pageerror',e=>errors.push(e.message));
+    page.on('dialog',async dialog=>{dialogs.push(dialog.message());await dialog.dismiss();});
     await page.setContent(fs.readFileSync(path.resolve(__dirname,'../dist/seasonality-demo.html'),'utf8'));
     await page.locator('#settings details').evaluateAll(items=>items.forEach(e=>{e.open=true;}));
     assert.equal(await page.locator('#chart tbody tr').count(),21);
@@ -210,15 +211,20 @@ const fs = require('node:fs');
       const replacement=document.createElement('div');document.body.appendChild(replacement);
       generateCustomVisual(replacement,data,{columns:JSON.parse(JSON.stringify(renamed)),customSettings:{}});
       const nativeReload=replacement.querySelector('thead th').textContent;
-      // Prefer current role descriptors from Zoho's helper when the base metadata has an old title.
-      const prior=window.ZAViz_Utils.getColumnData;
-      window.ZAViz_Utils.getColumnData=(meta,role)=>meta.columns.filter(c=>c.dropBoxName===role).map(c=>({...c,columnName:role==='Rows'?'Live year':role==='Columns'?'Live period':'Return'}));
-      generateCustomVisual(replacement,data,{columns,customSettings:{}});
-      const liveTitle=replacement.querySelector('thead th').textContent;
-      if(prior)window.ZAViz_Utils.getColumnData=prior;else delete window.ZAViz_Utils.getColumnData;
-      a.remove();b.remove();fresh.remove();replacement.remove();return {afterRefresh,total,afterSave,other,blank,emptyRefresh,reset,nativeTitle,nativeReload,liveTitle};
+      // Match Zoho's callable stubs: typeof reports a function for unsupported
+      // utility methods, but calling one displays an alert that try/catch cannot hide.
+      const prior=window.ZAViz_Utils;let unsupportedCalls=0;
+      window.ZAViz_Utils=new Proxy(prior,{get(target,key){
+        if(['getFormattedValue','getSuitableStyle'].includes(key))return target[key];
+        return ()=>{unsupportedCalls++;window.alert(String(key)+' is not a valid method. Kindly check the documentation for available methods.');};
+      }});
+      const latest=columns.map(c=>({...c,columnName:c.dropBoxName==='Rows'?'Live year':c.dropBoxName==='Columns'?'Live period':'Return'}));
+      generateCustomVisual(replacement,data,{columns:latest,customSettings:{}});
+      const metadataRefreshTitle=replacement.querySelector('thead th').textContent;
+      window.ZAViz_Utils=prior;
+      a.remove();b.remove();fresh.remove();replacement.remove();return {afterRefresh,total,afterSave,other,blank,emptyRefresh,reset,nativeTitle,nativeReload,metadataRefreshTitle,unsupportedCalls};
     });
-    assert.deepEqual(persistence,{afterRefresh:'Mean return',total:'Annual total',afterSave:'Mean return',other:'Fiscal year / Month',blank:'',emptyRefresh:'',reset:'Average',nativeTitle:'Financial year / Period',nativeReload:'Financial year / Period',liveTitle:'Live year / Live period'});
+    assert.deepEqual(persistence,{afterRefresh:'Mean return',total:'Annual total',afterSave:'Mean return',other:'Fiscal year / Month',blank:'',emptyRefresh:'',reset:'Average',nativeTitle:'Financial year / Period',nativeReload:'Financial year / Period',metadataRefreshTitle:'Live year / Live period',unsupportedCalls:0});
     fs.mkdirSync(path.resolve(__dirname,'../dist'),{recursive:true});
     await page.locator('#settings details').evaluateAll(items=>items.forEach(e=>{e.open=['Axes','Palette'].includes(e.dataset.group);}));
     await page.locator('.panel').screenshot({path:path.resolve(__dirname,'../dist/seasonality-chart.png')});
@@ -228,6 +234,7 @@ const fs = require('node:fs');
     assert.ok(await page.locator('#chart .shm-scroll').evaluate(e=>e.scrollWidth>e.clientWidth));
     await page.screenshot({path:path.resolve(__dirname,'../dist/seasonality-mobile.png'),fullPage:true});
     assert.deepEqual(errors,[]);
+    assert.deepEqual(dialogs,[]);
     console.log('Passed: 24 layouts; gradients; date/title metadata; fonts; drill Off persistence, mouse/keyboard guards, stale handlers, reloads and re-enabling; field widths and mobile overflow.');
   } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
