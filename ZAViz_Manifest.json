@@ -93,13 +93,13 @@
     "Axes": [
       {
         "uniqueName": "rowTitle",
-        "label": "Row dimension title (blank = automatic)",
+        "label": "Row title",
         "defaultValue": "",
         "type": "inputText"
       },
       {
         "uniqueName": "columnTitle",
-        "label": "Column dimension title (blank = automatic)",
+        "label": "Column title",
         "defaultValue": "",
         "type": "inputText"
       },
@@ -169,7 +169,7 @@
       },
       {
         "uniqueName": "decimals",
-        "label": "Decimal places (custom number formats)",
+        "label": "Decimal places",
         "defaultValue": "2",
         "type": "inputText"
       },
@@ -342,7 +342,7 @@
       {
         "uniqueName": "positiveColor",
         "type": "colorComponent",
-        "label": "Positive color (custom / fallback)",
+        "label": "Positive color",
         "defaultValue": "#129b89"
       },
       {

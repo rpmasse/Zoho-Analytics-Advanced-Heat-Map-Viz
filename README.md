@@ -78,10 +78,14 @@ Titles and labels use DOM text nodes. Rendering stays inside the supplied contai
 
 ```sh
 python3 build.py
+python3 validate_manifest.py
+python3 -m unittest discover -s tests -p 'test_*.py'
 node --test tests/model.test.js
 node tests/browser.cjs
 ```
 
 The browser check requires Playwright and Chromium (or set `CHROMIUM_PATH`). No dependencies are needed for the plugin or demo. Open `dist/seasonality-demo.html` directly in a browser to try the settings offline. Its data is deterministic and synthetic; it is not BRK-B data. The demo uses epoch timestamps for both dimensions and includes a partial latest year. “Zoho formatting preview” simulates the native formatter's short/long labels and palette accent.
 
-Validation covers 14 model/manifest tests and browser checks for 24 layouts, year/month timestamps, native formatter and palette simulations, title retention during refreshes and serialized-setting roundtrips, chart/Advanced font styles, label visibility, equal demo field widths, interactions, and mobile overflow. Saving and reopening a report, actual Palette behavior, dashboard filtering, and exports still require a smoke test inside Zoho Analytics; these have not been verified in a live account.
+The build validates the manifest and the actual upload ZIP before completing. It checks setting labels and IDs (maximum 25 characters), group arrays, control types, default values, options, required files, and allowed ZIP contents. Grouped settings are supported: when an item violates the grouped schema, Zoho may also report “object found, array expected” from the alternative flat-array schema. See [Zoho's manifest syntax reference](https://github.com/zoho/analytics-mcp-server/blob/main/skills/custom-visual-zoho-analytics/references/manifest-syntax.md).
+
+Validation covers six Python upload-regression checks, 14 model/manifest tests, and browser checks for 24 layouts, year/month timestamps, native formatter and palette simulations, title retention during refreshes and serialized-setting roundtrips, chart/Advanced font styles, label visibility, equal demo field widths, interactions, and mobile overflow. Saving and reopening a report, actual Palette behavior, dashboard filtering, and exports still require a smoke test inside Zoho Analytics; these have not been verified in a live account.

@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
+from validate_manifest import validate_manifest, validate_zip
 
 ROOT = Path(__file__).resolve().parent
 
@@ -24,8 +25,8 @@ def font_settings(prefix='', scope='Chart'):
 groups = {
     'Format': font_settings(),
     'Axes': [
-        setting('rowTitle', 'Row dimension title (blank = automatic)', ''),
-        setting('columnTitle', 'Column dimension title (blank = automatic)', ''),
+        setting('rowTitle', 'Row title', ''),
+        setting('columnTitle', 'Column title', ''),
         setting('columnAxis', 'Column labels', 'Top', ['Top', 'Bottom']),
         setting('rowAxis', 'Row labels', 'Left', ['Left', 'Right']),
         setting('transpose', 'Swap rows and columns', False),
@@ -33,7 +34,7 @@ groups = {
         setting('rowOrder', 'Row order', 'Descending', ['Ascending', 'Descending']),
         setting('showDataLabels', 'Show data labels', True),
         setting('valueFormat', 'Data Label', 'Zoho column format', ['Zoho column format', 'Percent points', 'Percent fraction', 'Number']),
-        setting('decimals', 'Decimal places (custom number formats)', '2'),
+        setting('decimals', 'Decimal places', '2'),
         setting('compact', 'Compact rows', False),
     ],
     'Advanced': [
@@ -44,7 +45,7 @@ groups = {
     ],
     'Palette': [
         setting('colorSource', 'Color source', 'Zoho palette', ['Zoho palette','Custom colors']),
-        dict(uniqueName='positiveColor', type='colorComponent', label='Positive color (custom / fallback)', defaultValue='#129b89'),
+        dict(uniqueName='positiveColor', type='colorComponent', label='Positive color', defaultValue='#129b89'),
         dict(uniqueName='negativeColor', type='colorComponent', label='Negative color', defaultValue='#e46177'),
         setting('showLegend', 'Show color scale', True),
     ],
@@ -57,6 +58,7 @@ groups['Advanced'].extend(font_settings('advanced', 'Advanced'))
 manifest = dict(name='Seasonality Heat Map', icon='icons/heatmap.png', dependencies=[], structure=[
     ['Rows','single','DIMENSIONAL',''], ['Columns','single','DIMENSIONAL',''], ['Value','single','MEASURE','']
 ], settings=groups)
+validate_manifest(manifest)
 (ROOT / 'ZAViz_Manifest.json').write_text(json.dumps(manifest, indent=2)+'\n')
 
 # Small PNG icon, generated without a runtime graphics dependency.
@@ -69,9 +71,10 @@ def chunk(kind, data):
 with ZipFile(ROOT/'dist/seasonality-heatmap-zoho.zip','w',ZIP_DEFLATED) as archive:
     for name in ['ZAViz_Manifest.json','main.js','icons/heatmap.png']:
         archive.write(ROOT/name,name)
+validate_zip(ROOT/'dist/seasonality-heatmap-zoho.zip')
 demo = (ROOT/'demo-template.html').read_text().replace('/*__MAIN__*/',(ROOT/'main.js').read_text()).replace('/*__MANIFEST__*/',json.dumps(manifest))
 (ROOT/'dist/seasonality-demo.html').write_text(demo)
 with ZipFile(ROOT/'dist/seasonality-source.zip','w',ZIP_DEFLATED) as archive:
-    for name in ['README.md','ZAViz_Manifest.json','main.js','build.py','demo-template.html','icons/heatmap.png','tests/model.test.js','tests/browser.cjs']:
+    for name in ['README.md','ZAViz_Manifest.json','main.js','build.py','validate_manifest.py','demo-template.html','icons/heatmap.png','tests/model.test.js','tests/browser.cjs','tests/test_manifest.py']:
         archive.write(ROOT/name,name)
 print('Built plugin ZIP, offline demo, and source ZIP in dist/')
