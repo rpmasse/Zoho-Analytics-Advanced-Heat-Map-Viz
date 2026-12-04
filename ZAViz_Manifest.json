@@ -1,0 +1,217 @@
+{
+  "name": "Seasonality Heat Map",
+  "icon": "icons/heatmap.png",
+  "dependencies": [],
+  "structure": [
+    [
+      "Rows",
+      "single",
+      "DIMENSIONAL",
+      ""
+    ],
+    [
+      "Columns",
+      "single",
+      "DIMENSIONAL",
+      ""
+    ],
+    [
+      "Value",
+      "single",
+      "MEASURE",
+      ""
+    ]
+  ],
+  "settings": {
+    "Axes": [
+      {
+        "uniqueName": "columnAxis",
+        "label": "Column labels",
+        "defaultValue": "Top",
+        "type": "dropdown",
+        "options": [
+          "Top",
+          "Bottom"
+        ]
+      },
+      {
+        "uniqueName": "rowAxis",
+        "label": "Row labels",
+        "defaultValue": "Left",
+        "type": "dropdown",
+        "options": [
+          "Left",
+          "Right"
+        ]
+      },
+      {
+        "uniqueName": "transpose",
+        "label": "Swap rows and columns",
+        "defaultValue": false,
+        "type": "checkBox"
+      },
+      {
+        "uniqueName": "columnOrder",
+        "label": "Column order",
+        "defaultValue": "Calendar / ascending",
+        "type": "dropdown",
+        "options": [
+          "Calendar / ascending",
+          "Descending",
+          "Source order"
+        ]
+      },
+      {
+        "uniqueName": "rowOrder",
+        "label": "Row order",
+        "defaultValue": "Descending",
+        "type": "dropdown",
+        "options": [
+          "Ascending",
+          "Descending",
+          "Source order"
+        ]
+      }
+    ],
+    "Total column": [
+      {
+        "uniqueName": "totalPosition",
+        "label": "Position",
+        "defaultValue": "Last",
+        "type": "dropdown",
+        "options": [
+          "Hidden",
+          "First",
+          "Last"
+        ]
+      },
+      {
+        "uniqueName": "totalTitle",
+        "label": "Title",
+        "defaultValue": "Total",
+        "type": "inputText"
+      },
+      {
+        "uniqueName": "totalMethod",
+        "label": "Calculation",
+        "defaultValue": "Sum",
+        "type": "dropdown",
+        "options": [
+          "Sum",
+          "Compound return"
+        ]
+      },
+      {
+        "uniqueName": "requireComplete",
+        "label": "Only total complete rows",
+        "defaultValue": false,
+        "type": "checkBox"
+      }
+    ],
+    "Summary rows": [
+      {
+        "uniqueName": "showPositiveNegative",
+        "label": "Show Up / Down",
+        "defaultValue": true,
+        "type": "checkBox"
+      },
+      {
+        "uniqueName": "positiveNegativeTitle",
+        "label": "Up / Down title",
+        "defaultValue": "Up / Down",
+        "type": "inputText"
+      },
+      {
+        "uniqueName": "showAverage",
+        "label": "Show Average",
+        "defaultValue": true,
+        "type": "checkBox"
+      },
+      {
+        "uniqueName": "averageTitle",
+        "label": "Average title",
+        "defaultValue": "Average",
+        "type": "inputText"
+      },
+      {
+        "uniqueName": "showMedian",
+        "label": "Show Median",
+        "defaultValue": true,
+        "type": "checkBox"
+      },
+      {
+        "uniqueName": "medianTitle",
+        "label": "Median title",
+        "defaultValue": "Median",
+        "type": "inputText"
+      },
+      {
+        "uniqueName": "showSum",
+        "label": "Show Sum",
+        "defaultValue": false,
+        "type": "checkBox"
+      },
+      {
+        "uniqueName": "sumTitle",
+        "label": "Sum title",
+        "defaultValue": "Sum",
+        "type": "inputText"
+      }
+    ],
+    "Appearance and data": [
+      {
+        "uniqueName": "valueFormat",
+        "label": "Value format",
+        "defaultValue": "Percent points",
+        "type": "dropdown",
+        "options": [
+          "Percent points",
+          "Percent fraction",
+          "Number",
+          "Zoho column format"
+        ]
+      },
+      {
+        "uniqueName": "decimals",
+        "label": "Decimal places (0\u20136)",
+        "defaultValue": "2",
+        "type": "inputText"
+      },
+      {
+        "uniqueName": "duplicateMethod",
+        "label": "Duplicate cells",
+        "defaultValue": "Error",
+        "type": "dropdown",
+        "options": [
+          "Error",
+          "Sum",
+          "Average"
+        ]
+      },
+      {
+        "uniqueName": "positiveColor",
+        "type": "colorComponent",
+        "label": "Positive color",
+        "defaultValue": "#129b89"
+      },
+      {
+        "uniqueName": "negativeColor",
+        "type": "colorComponent",
+        "label": "Negative color",
+        "defaultValue": "#e46177"
+      },
+      {
+        "uniqueName": "showLegend",
+        "label": "Show color scale",
+        "defaultValue": true,
+        "type": "checkBox"
+      },
+      {
+        "uniqueName": "compact",
+        "label": "Compact rows",
+        "defaultValue": false,
+        "type": "checkBox"
+      }
+    ]
+  }
+}
